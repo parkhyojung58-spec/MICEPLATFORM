@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VENUE MICE — MICE 베뉴 마켓플레이스 (프로토타입)</title>
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --navy-950:#061320; --navy-900:#0A1C2C; --navy-800:#0E2438; --navy-700:#143249;
+  --ink:#0E1B26; --ink-2:#33475A; --muted:#61788B; --muted-2:#8A9CAB;
+  --line:#E2E9F0; --line-2:#EEF3F8; --bg:#F4F7FA; --card:#FFFFFF;
+  --emerald:#0FAF7F; --emerald-d:#0B8A64; --emerald-l:#E6F7F1;
+  --blue:#2E76E8; --blue-l:#EAF1FE; --gold:#B8860B; --gold-l:#FBF3DF;
+  --red:#D64545; --red-l:#FCECEC;
+  --r-lg:18px; --r-md:14px; --r-sm:10px;
+  --sh-sm:0 1px 2px rgba(10,28,44,.06),0 1px 3px rgba(10,28,44,.05);
+  --sh-md:0 6px 20px rgba(10,28,44,.08),0 2px 6px rgba(10,28,44,.04);
+  --sh-lg:0 24px 60px rgba(6,19,32,.22);
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;letter-spacing:-.01em}
+h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-.025em}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink)}
+a{color:var(--blue);text-decoration:none}
+.hidden{display:none !important}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+
+/* ============ Top bar ============ */
+.topbar{background:var(--navy-950);color:#fff;padding:0 22px;height:58px;display:flex;align-items:center;gap:16px;position:relative;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,var(--emerald),#2bb5c9);display:grid;place-items:center;font-size:15px;color:#04231b;font-weight:900}
+.brand small{display:block;font-size:10px;font-weight:600;color:#8FB3C7;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.brand b{font-size:15.5px;line-height:1.25}
+.topbar .spacer{flex:1}
+.top-meta{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#B7CBDA}
+.top-meta .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:5px 11px;border-radius:999px;color:#DCEAF3}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#2E76E8,#0FAF7F);display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+@media(max-width:760px){.top-meta .hide-s{display:none}.topbar{padding:0 14px}}
+
+/* ============ Role tabs ============ */
+.role-wrap{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:35}
+.roles{max-width:1440px;margin:0 auto;display:flex;gap:6px;padding:8px 22px;overflow-x:auto;scrollbar-width:none}
+.roles::-webkit-scrollbar{display:none}
+.role{display:flex;align-items:center;gap:9px;border:1px solid transparent;background:transparent;color:var(--ink-2);padding:9px 15px;border-radius:11px;font-weight:700;font-size:13.5px;white-space:nowrap;transition:.16s}
+.role .ico{font-size:15px}
+.role:hover{background:var(--line-2)}
+.role[aria-selected="true"]{background:var(--navy-900);color:#fff;border-color:var(--navy-900);box-shadow:var(--sh-sm)}
+.role[aria-selected="true"] .ico{filter:saturate(1.2)}
+.role .role-sub{font-weight:600;font-size:11px;color:var(--muted);letter-spacing:0}
+.ls{display:none}
+@media(max-width:760px){.lf{display:none}.ls{display:inline}}
+.role[aria-selected="true"] .role-sub{color:#9FC0D3}
+@media(max-width:900px){.role .role-sub{display:none}}
+@media(max-width:760px){.roles{padding:8px 12px}.role{padding:8px 12px;font-size:13px}}
+
+
+.filterbar.datebar{grid-template-columns:1fr auto;align-items:center;padding:10px 14px}
+@media(max-width:640px){.filterbar.datebar{grid-template-columns:1fr}.filterbar.datebar #dateNote{display:none}.filterbar.datebar .inline{justify-self:start}}
+@media(max-width:760px){
+  .roles{flex-wrap:wrap}
+  .role{flex:1 1 46%;min-width:0;justify-content:flex-start;font-size:12.5px;padding:8px 10px}
+  .hero .stats{gap:16px 22px}
+}
+
+/* ============ Layout ============ */
+main{max-width:1440px;margin:0 auto;padding:22px 22px 70px}
+@media(max-width:760px){main{padding:14px 12px 60px}}
+.view{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 12px;flex-wrap:wrap}
+.section-head h2{font-size:19px}
+.section-head p{font-size:13px;color:var(--muted)}
+
+/* ============ Cards & common ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm)}
+.card-pad{padding:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.card-head h3{font-size:15.5px}
+.card-head .sub{font-size:12px;color:var(--muted);font-weight:500}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:18px;align-items:start}
+@media(max-width:1080px){.detail-layout{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.b-green{background:var(--emerald-l);color:var(--emerald-d)}
+.b-blue{background:var(--blue-l);color:#1B5BC4}
+.b-gold{background:var(--gold-l);color:#8A6508}
+.b-red{background:var(--red-l);color:#B43434}
+.b-gray{background:#EEF2F6;color:#5A7084}
+.b-navy{background:#E8EEF4;color:var(--navy-800)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;font-weight:700;font-size:13.5px;transition:.15s;line-height:1.2}
+.btn:hover{background:#F7FAFC;border-color:#CFDCE7}
+.btn-primary{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.btn-primary:hover{background:var(--emerald-d);border-color:var(--emerald-d)}
+.btn-navy{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.btn-navy:hover{background:var(--navy-700)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:var(--line-2)}
+.btn-danger{color:#B43434;border-color:#F3D2D2;background:#fff}
+.btn-danger:hover{background:var(--red-l)}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn-xs{padding:4px 9px;font-size:11.5px;border-radius:7px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary:disabled:hover{background:var(--emerald)}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:700;padding:0;font-size:13px}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:0}
+.input,select.input,textarea.input{width:100%;border:1px solid #D4DFE9;border-radius:9px;padding:9px 11px;background:#fff;font-size:13.5px;outline:none;transition:.15s;min-height:40px}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,118,232,.13)}
+.input::placeholder{color:#A3B3C0}
+select.input{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4.5 6 8.5l4-4' fill='none' stroke='%2361788B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.hint{font-size:11.5px;color:var(--muted)}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.check{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#FBFCFE;font-size:13px;cursor:pointer;transition:.14s}
+.check:hover{border-color:#CFDCE7;background:#fff}
+.check input{accent-color:var(--emerald);margin:3px 0 0;width:15px;height:15px;flex:none}
+.check.on{border-color:var(--emerald);background:var(--emerald-l)}
+.check .nm{font-weight:600;line-height:1.3;font-size:12.5px}
+.check .pr{font-size:11.5px;color:var(--muted);font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.checks{grid-template-columns:1fr}}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(1100px 380px at 88% -20%,rgba(15,175,127,.32),transparent 62%),
+  radial-gradient(800px 320px at 6% 120%,rgba(46,118,232,.28),transparent 60%),
+  linear-gradient(120deg,#071826,#0C2336 52%,#0A1F31);
+  color:#fff;border-radius:22px;padding:30px 32px;margin-bottom:18px}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(120deg,transparent 35%,#000 100%);pointer-events:none}
+.hero .inner{position:relative;z-index:1}
+.hero h1{font-size:27px;letter-spacing:-.035em;margin-bottom:8px}
+.hero h1 em{font-style:normal;color:#5FE3B6}
+.hero p{color:#B4CCDC;font-size:13.5px;max-width:660px}
+.hero .stats{display:flex;gap:26px;margin-top:20px;flex-wrap:wrap}
+.hero .stat b{display:block;font-size:20px;letter-spacing:-.03em}
+.hero .stat span{font-size:11.5px;color:#94B4C7}
+@media(max-width:760px){.hero{padding:22px 18px;border-radius:18px}.hero h1{font-size:21px}}
+
+/* Filter */
+.filterbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-sm)}
+.filterbar .fld{display:flex;flex-direction:column;gap:4px}
+.filterbar label{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.filterbar .input{min-height:38px;font-size:13px;padding:7px 9px}
+@media(max-width:1080px){.filterbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}.filterbar .actions{grid-column:1/-1}}
+
+/* Venue cards */
+.venue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:1180px){.venue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.venue-grid{grid-template-columns:1fr}}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-sm);cursor:pointer;transition:.18s;display:flex;flex-direction:column;text-align:left;padding:0;font-family:inherit}
+.vcard:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:#CBD9E5}
+.vcard .thumb{position:relative;aspect-ratio:16/9;background:#E9EFF5;overflow:hidden}
+.vcard .thumb svg{width:100%;height:100%;display:block}
+.vcard .thumb .over{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.vcard .thumb .rate{position:absolute;bottom:10px;right:10px;background:rgba(6,19,32,.78);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;display:flex;align-items:center;gap:4px;backdrop-filter:blur(4px)}
+.vcard .body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.vcard h3{font-size:15.5px;letter-spacing:-.02em}
+.vcard .loc{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.vcard .tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{background:#F1F5F9;color:#4A6274;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
+.vcard .foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.vcard .price b{font-size:16px;letter-spacing:-.02em}
+.vcard .price span{font-size:11px;color:var(--muted);display:block}
+.vcard .cap{font-size:11.5px;color:var(--ink-2);font-weight:700;text-align:right}
+.vcard.pending{opacity:.92;border-style:dashed;background:#FCFDFE}
+.empty{padding:54px 20px;text-align:center;color:var(--muted);border:1px dashed #D5E0EA;border-radius:14px;background:#FBFDFE}
+
+/* Detail */
+.backline{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.detail-hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.detail-hero h1{font-size:24px;letter-spacing:-.03em;margin-bottom:6px}
+.detail-hero .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.plan-card{background:var(--navy-900);border-radius:16px;padding:14px;color:#fff;overflow:hidden}
+.plan-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.plan-tab{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#C9DCE8;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;transition:.15s}
+.plan-tab:hover{background:rgba(255,255,255,.14);color:#fff}
+.plan-tab[aria-selected="true"]{background:#fff;color:var(--navy-900);border-color:#fff}
+.plan-stage{background:#0B2233;border:1px solid rgba(255,255,255,.09);border-radius:12px;position:relative;overflow:hidden}
+.plan-stage svg{width:100%;height:auto;display:block;max-height:520px;margin:0 auto}
+.plan-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:11.5px;color:#9DBACB;flex-wrap:wrap}
+.icon-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px}
+.matrix th,.matrix td{padding:8px 10px;border-bottom:1px solid var(--line-2);text-align:center}
+.matrix th{background:#F7FAFC;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.02em}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.matrix tr.hi td{background:var(--emerald-l);font-weight:800;color:var(--emerald-d)}
+.matrix tr.hi td:first-child{color:var(--emerald-d)}
+.amen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.amen .item{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 10px;background:#F8FBFD;border:1px solid var(--line-2);border-radius:8px}
+.amen .item.off{color:#A7B6C2;background:#FBFCFD;text-decoration:line-through}
+.amen .tick{color:var(--emerald);font-weight:900}
+.rulebox{background:#FBFCFE;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+
+/* Quote panel */
+.quote{position:sticky;top:78px}
+.quote .card-pad{padding:18px}
+.q-rows{display:flex;flex-direction:column;gap:9px}
+.q-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:13px}
+.q-row .k{color:var(--ink-2)}
+.q-row .v{font-weight:700}
+.q-sub{display:flex;justify-content:space-between;font-size:12.5px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink-2)}
+.q-total{display:flex;justify-content:space-between;align-items:flex-end;background:var(--navy-900);color:#fff;border-radius:12px;padding:13px 15px;margin-top:10px}
+.q-total .lab{font-size:11.5px;color:#9DBACB}
+.q-total b{font-size:22px;letter-spacing:-.03em;color:#5FE3B6}
+.q-lines{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.q-line{display:flex;justify-content:space-between;gap:10px}
+.q-line .l{color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-line .a{font-weight:700;white-space:nowrap}
+.stepper{display:flex;gap:0;align-items:flex-start;overflow-x:auto;padding-bottom:4px}
+.step{flex:1;min-width:74px;text-align:center;position:relative;font-size:10.5px;color:var(--muted);font-weight:700}
+.step .bub{width:24px;height:24px;border-radius:50%;border:2px solid #D6E1EA;background:#fff;color:#9AABBA;display:grid;place-items:center;margin:0 auto 5px;font-size:11px;position:relative;z-index:1}
+.step.done .bub{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.step.now .bub{background:var(--navy-900);border-color:var(--navy-900);color:#fff;box-shadow:0 0 0 4px rgba(10,28,44,.09)}
+.step.done,.step.now{color:var(--ink)}
+.step::before{content:"";position:absolute;top:12px;left:0;right:50%;height:2px;background:#E3EBF2}
+.step::after{content:"";position:absolute;top:12px;left:50%;right:0;height:2px;background:#E3EBF2}
+.step:first-child::before,.step:last-child::after{display:none}
+.step.done::before,.step.done::after{background:var(--emerald)}
+.step.now::before{background:var(--emerald)}
+.step .t{display:block;line-height:1.3}
+
+/* KPIs */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--sh-sm)}
+.kpi .lab{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+.kpi b{display:block;font-size:23px;letter-spacing:-.035em;margin-top:6px}
+.kpi .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .d.up{color:var(--emerald-d)}
+.kpi.navy{background:linear-gradient(150deg,var(--navy-900),var(--navy-700));border-color:var(--navy-900);color:#fff}
+.kpi.navy .lab{color:#9DBACB}.kpi.navy .d{color:#8FB0C4}.kpi.navy b{color:#5FE3B6}
+
+/* Tables */
+.table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.8px}
+.table th{background:#F7FAFC;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.03em;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:#FBFDFE}
+.table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.tbl-note{padding:10px 14px;font-size:11.5px;color:var(--muted);background:#FBFCFE;border-top:1px solid var(--line-2)}
+
+/* Host / admin subtabs */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.subtab{border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700}
+.subtab:hover{border-color:#CFDCE7}
+.subtab[aria-selected="true"]{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
+
+/* form layout */
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.form-grid .span2{grid-column:span 2}
+.form-grid .span3{grid-column:1/-1}
+@media(max-width:900px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .span2{grid-column:1/-1}}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.fgroup{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff}
+.fgroup>.gh{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:12px}
+.fgroup>.gh .n{width:20px;height:20px;border-radius:6px;background:var(--navy-900);color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drop{border:1.5px dashed #C9D8E5;border-radius:12px;padding:18px;text-align:center;background:#FAFCFE;transition:.15s;cursor:pointer;display:block}
+.drop:hover,.drop.hot{border-color:var(--emerald);background:var(--emerald-l)}
+.drop .big{font-size:22px;margin-bottom:4px}
+.file-preview{display:none;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.file-preview.show{display:block}
+.file-preview img{width:100%;max-height:190px;object-fit:contain;background:#F4F7FA;display:block}
+.file-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;font-size:12px}
+
+/* approval cards */
+.appr{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;display:flex;flex-direction:column;gap:9px}
+.appr+.appr{margin-top:10px}
+.appr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.appr h4{font-size:14px}
+.chklist{display:flex;gap:6px;flex-wrap:wrap}
+.chkitem{font-size:11px;padding:2px 7px;border-radius:6px;background:#F1F5F9;color:#57707F;font-weight:700}
+.chkitem.ok{background:var(--emerald-l);color:var(--emerald-d)}
+.chkitem.no{background:var(--red-l);color:#B43434}
+
+/* sim */
+.simbar{height:56px;border-radius:12px;overflow:hidden;display:flex;border:1px solid var(--line);background:#fff}
+.simbar .seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:800;overflow:hidden;white-space:nowrap;transition:width .3s}
+.legend{display:flex;flex-direction:column;gap:7px}
+.legend .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
+.legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+.legend .k{display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.legend b{font-variant-numeric:tabular-nums}
+.slider{width:100%;accent-color:var(--emerald);height:22px}
+.ratebox{display:flex;align-items:center;gap:10px}
+.ratebox input[type=number]{width:76px;text-align:right;font-weight:800}
+.escrow-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.escrow-flow .n{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;position:relative;font-size:11.5px}
+.escrow-flow .n b{display:block;font-size:12.5px;margin-bottom:3px}
+.escrow-flow .n .i{position:absolute;top:10px;right:10px;font-size:10px;color:#B6C6D2}
+.escrow-flow .n.on{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
+.escrow-flow .n.on b{color:#5FE3B6}
+@media(max-width:900px){.escrow-flow{grid-template-columns:repeat(2,1fr)}}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(6,19,32,.55);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
+.modal{background:#fff;border-radius:18px;max-width:1000px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--sh-lg);animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.985);opacity:.6}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{font-size:16px}
+.modal-body{padding:20px}
+.xbtn{border:0;background:#F1F5F9;color:#5A7084;width:32px;height:32px;border-radius:8px;font-size:16px;display:grid;place-items:center;flex:none}
+.xbtn:hover{background:#E5ECF3}
+@media(max-width:760px){.modal-body{padding:14px}.modal-back{padding:8px;align-items:flex-end}.modal{max-height:94vh;border-radius:16px}}
+
+/* quote doc */
+.doc{background:#fff;color:#111;font-size:12.5px}
+.doc .dhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--navy-900);padding-bottom:14px;margin-bottom:18px}
+.doc h2{font-size:22px;letter-spacing:.08em}
+.doc table{width:100%;border-collapse:collapse}
+.doc th,.doc td{border:1px solid #D8DEE5;padding:7px 9px;font-size:11.8px;vertical-align:middle}
+.doc th{background:#F2F5F8;font-weight:800;text-align:left}
+.doc .tot td{font-weight:800;background:#F7FAFC}
+.doc .grand td{background:var(--navy-900);color:#fff;font-size:14px}
+.doc .note{font-size:11px;color:#555;line-height:1.7;margin-top:14px;border-top:1px dashed #C9D2DA;padding-top:10px}
+.doc .stamp{border:2px solid var(--emerald);color:var(--emerald-d);border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px;transform:rotate(-4deg);display:inline-block}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy-950);color:#fff;padding:11px 18px;border-radius:11px;font-size:13px;font-weight:700;box-shadow:var(--sh-lg);opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+footer{border-top:1px solid var(--line);background:#fff;padding:20px 22px;color:var(--muted);font-size:11.5px}
+footer .fin{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* print */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .doc{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">V</div>
+    <div><small>MICE Venue Hub</small><b>VENUE MICE</b></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="top-meta">
+    <span class="pill hide-s">프로토타입 v0.9 · 데모 데이터</span>
+    <span class="hide-s">박효정 님 · 아라평생교육원</span>
+    <div class="avatar">효</div>
+  </div>
+</header>
+
+<nav class="role-wrap" aria-label="역할 전환">
+  <div class="roles" role="tablist">
+    <button class="role" role="tab" aria-selected="true" data-view="client" id="tab-client">
+      <span class="ico">🔍</span><span class="lbl"><span class="lf">베뉴 찾기 · 자동견적</span><span class="ls">베뉴 찾기</span></span><span class="role-sub">의뢰자</span>
+    </button>
+    <button class="role" role="tab" aria-selected="false" data-view="host" id="tab-host">
+      <span class="ico">🏢</span><span class="lbl"><span class="lf">베뉴 등록 · 관리</span><span class="ls">베뉴 등록</span></span><span class="role-sub">베뉴 소유자</span>
+    </button>
+    <button class="role" role="tab" aria-selected="false" data-view="admin" id="tab-admin">
+      <span class="ico">🛡️</span><span class="lbl"><span class="lf">관리자 콘솔</span><span class="ls">관리자</span></span><span class="role-sub">Admin</span>
+    </button>
+    <button class="role" role="tab" aria-selected="false" data-view="sim" id="tab-sim">
+      <span class="ico">💰</span><span class="lbl"><span class="lf">수수료 · 정산 시뮬레이터</span><span class="ls">수수료·정산</span></span><span class="role-sub">구조도</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+  <!-- ================= CLIENT ================= -->
+  <section class="view" id="view-client" aria-labelledby="tab-client">
+    <div class="hero">
+      <div class="inner">
+        <h1>행사 조건만 넣으면, <em>도면과 견적</em>이 3분 안에</h1>
+        <p>MICE 특화 베뉴 마켓플레이스. 세팅별 수용인원과 실제 배치도(도면)를 보고, 대관료부터 케이터링·장비·수수료·부가세까지 항목별 자동견적으로 바로 계약까지 이어집니다.</p>
+        <div class="stats">
+          <div class="stat"><b id="heroVenues">4</b><span>검증된 베뉴</span></div>
+          <div class="stat"><b>5분</b><span>평균 견적 회신 (기존 3~5일)</span></div>
+          <div class="stat"><b>에스크로</b><span>행사 종료 후 베뉴 정산</span></div>
+          <div class="stat"><b>0원</b><span>베뉴 등록비</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filterbar">
+      <div class="fld"><label for="fKeyword">검색어</label><input class="input" id="fKeyword" placeholder="베뉴명·지역·키워드"></div>
+      <div class="fld"><label for="fRegion">지역</label><select class="input" id="fRegion"></select></div>
+      <div class="fld"><label for="fType">베뉴 유형</label><select class="input" id="fType"></select></div>
+      <div class="fld"><label for="fCap">예상 인원</label><input class="input" id="fCap" type="number" min="1" placeholder="예: 300"></div>
+      <div class="fld"><label for="fSetup">세팅 형태</label><select class="input" id="fSetup"></select></div>
+      <div class="fld"><label for="fSort">정렬</label><select class="input" id="fSort">
+        <option value="reco">추천순</option><option value="cap">수용인원 많은 순</option><option value="price">대관료 낮은 순</option><option value="rating">평점 높은 순</option>
+      </select></div>
+      <div class="fld actions"><label>&nbsp;</label><button class="btn" id="fReset">초기화</button></div>
+    </div>
+    <div class="filterbar datebar" style="margin-top:10px">
+      <div class="inline small muted" style="min-width:0"><span style="white-space:nowrap">행사 날짜</span><input class="input" id="fDate" type="date" value="2026-12-15" style="width:170px"><span id="dateNote">선택한 날짜 기준으로 견적·예약 요청이 진행됩니다.</span></div>
+      <div class="inline" style="justify-self:end"><span class="small muted">검색 결과</span><b id="venueCount" class="mono" style="font-size:15px">4</b><span class="small muted">개</span></div>
+    </div>
+
+    <div id="venueGrid" class="venue-grid"></div>
+    <div id="venueDetail" class="hidden"></div>
+  </section>
+
+  <!-- ================= HOST ================= -->
+  <section class="view hidden" id="view-host" aria-labelledby="tab-host">
+    <div class="section-head" style="margin-top:4px">
+      <div>
+        <h2>베뉴 등록 · 관리 <span class="badge b-navy" style="vertical-align:3px">베뉴 소유자</span></h2>
+        <p>도면과 세팅별 수용인원, 단가표를 한 번 등록하면 자동견적·예약·정산까지 자동으로 이어집니다.</p>
+      </div>
+      <button class="btn btn-primary" id="goRegister">+ 새 베뉴 등록</button>
+    </div>
+    <div class="grid g4" id="hostKpis" style="margin-bottom:16px"></div>
+    <div class="subtabs" role="tablist" id="hostTabs">
+      <button class="subtab" aria-selected="true" data-htab="venue">내 베뉴</button>
+      <button class="subtab" aria-selected="false" data-htab="register">신규 등록</button>
+      <button class="subtab" aria-selected="false" data-htab="booking">예약 요청 <span class="badge b-red" id="reqCount" style="margin-left:4px">1</span></button>
+      <button class="subtab" aria-selected="false" data-htab="settle">정산 내역</button>
+    </div>
+    <div id="hostPane-venue"></div>
+    <div id="hostPane-register" class="hidden"></div>
+    <div id="hostPane-booking" class="hidden"></div>
+    <div id="hostPane-settle" class="hidden"></div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section class="view hidden" id="view-admin" aria-labelledby="tab-admin">
+    <div class="section-head" style="margin-top:4px">
+      <div>
+        <h2>관리자 콘솔 <span class="badge b-gold" style="vertical-align:3px">Admin</span></h2>
+        <p>베뉴 검수·승인, 수수료 정책, GMV·에스크로·정산 현황을 한 화면에서 관리합니다.</p>
+      </div>
+      <div class="inline"><span class="badge b-green"><span class="dot"></span> 정책 변경은 즉시 모든 견적에 반영</span></div>
+    </div>
+    <div class="grid g4" id="adminKpis" style="margin-bottom:16px"></div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><div><h3>수수료율 정책</h3><div class="sub">의뢰자 / 베뉴 소유자 양방향 수수료</div></div><span class="badge b-blue">실시간 반영</span></div>
+        <div class="card-pad">
+          <div class="grid g2" style="gap:16px">
+            <div>
+              <div class="inline" style="justify-content:space-between"><label class="small" style="font-weight:800">의뢰자 이용 수수료</label><b id="feeClientOut" class="mono">5.0%</b></div>
+              <input class="slider" id="feeClientRange" type="range" min="0" max="12" step="0.5" value="5">
+              <div class="inline" style="justify-content:space-between"><span class="tiny muted">서비스·에스크로 이용료</span>
+                <span class="ratebox"><input class="input" id="feeClient" type="number" min="0" max="20" step="0.5" value="5"><span class="small">%</span></span></div>
+            </div>
+            <div>
+              <div class="inline" style="justify-content:space-between"><label class="small" style="font-weight:800">베뉴 소유자 중개 수수료</label><b id="feeHostOut" class="mono">10.0%</b></div>
+              <input class="slider" id="feeHostRange" type="range" min="0" max="25" step="0.5" value="10">
+              <div class="inline" style="justify-content:space-between"><span class="tiny muted">공급가액 기준</span>
+                <span class="ratebox"><input class="input" id="feeHost" type="number" min="0" max="30" step="0.5" value="10"><span class="small">%</span></span></div>
+            </div>
+          </div>
+          <div class="rulebox" style="margin-top:14px">
+            <b>부가세 처리</b> — 베뉴 공급가액과 의뢰자 수수료를 합산한 금액에 부가세 10%를 부과합니다(플랫폼이 의뢰자에게 세금계산서 발행). 베뉴 수수료는 공급가액에서 차감 후 정산하며, 수수료분 부가세는 플랫폼이 별도 처리합니다.
+          </div>
+          <div class="rulebox" id="feePolicyNote" style="margin-top:12px;background:var(--emerald-l);border-color:#BFE8D9">
+            현재 GMV 기준, 이 정책을 적용하면 플랫폼 수익이 즉시 계산됩니다.
+          </div>
+          <label class="check" id="gradeToggleWrap" style="margin-top:12px">
+            <input type="checkbox" id="useGrade" checked>
+            <div><div class="nm">베뉴 등급·제휴별 차등 수수료 적용</div><div class="pr">파트너 베뉴에 낮은 수수료를 적용해 우수 베뉴를 유치합니다.</div></div>
+          </label>
+          <table class="table" style="margin-top:10px">
+            <thead><tr><th>등급</th><th>대상</th><th class="num">베뉴 수수료율</th></tr></thead>
+            <tbody id="gradeBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h3>베뉴 검수 · 승인 대기 <span class="badge b-red" id="apprCount">1</span></h3><div class="sub">도면·사업자등록·수용인원 확인</div></div></div>
+        <div class="card-pad" id="approvalList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h3>거래 · 에스크로 · 정산 내역</h3><div class="sub">행사 종료 후 베뉴 수수료 차감 정산</div></div>
+        <div class="inline"><span class="badge b-gray">전체</span><span class="badge b-green">정산 완료</span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr>
+            <th>예약번호</th><th>베뉴 / 의뢰자</th><th>행사일</th><th class="num">공급가액</th><th class="num">의뢰자 수수료</th><th class="num">베뉴 수수료</th><th class="num">플랫폼 수익</th><th>상태</th><th></th>
+          </tr></thead>
+          <tbody id="adminTx"></tbody>
+        </table>
+      </div>
+      <div class="tbl-note">플랫폼 수익 = 의뢰자 수수료 + 베뉴 수수료(부가세 제외). GMV는 반려되지 않은 모든 예약의 공급가액 합계입니다.</div>
+    </div>
+  </section>
+
+  <!-- ================= SIMULATOR ================= -->
+  <section class="view hidden" id="view-sim" aria-labelledby="tab-sim">
+    <div class="section-head" style="margin-top:4px">
+      <div>
+        <h2>수수료 · 정산 시뮬레이터</h2>
+        <p>의뢰자가 결제한 금액이 플랫폼 수수료·부가세·베뉴 정산금으로 어떻게 나뉘는지 확인합니다.</p>
+      </div>
+      <span class="badge b-blue">양방향 수수료 모델</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns:360px minmax(0,1fr);align-items:start">
+      <div class="card">
+        <div class="card-head"><h3>시뮬레이션 조건</h3></div>
+        <div class="card-pad" style="display:flex;flex-direction:column;gap:16px">
+          <div>
+            <div class="inline" style="justify-content:space-between"><label class="small" style="font-weight:800">베뉴 공급가액</label><b class="mono" id="simSupplyOut">₩30,000,000</b></div>
+            <input class="slider" id="simSupply" type="range" min="1000000" max="150000000" step="500000" value="30000000">
+            <div class="inline" style="justify-content:space-between"><span class="tiny muted">대관+장비+케이터링+주차</span>
+              <span class="ratebox"><span class="small">₩</span><input class="input" id="simSupplyNum" type="number" step="100000" value="30000000"></span></div>
+          </div>
+          <div>
+            <div class="inline" style="justify-content:space-between"><label class="small" style="font-weight:800">의뢰자 수수료</label><b class="mono" id="simClientOut">5.0%</b></div>
+            <input class="slider" id="simClient" type="range" min="0" max="15" step="0.5" value="5">
+          </div>
+          <div>
+            <div class="inline" style="justify-content:space-between"><label class="small" style="font-weight:800">베뉴 수수료</label><b class="mono" id="simHostOut">10.0%</b></div>
+            <input class="slider" id="simHost" type="range" min="0" max="30" step="0.5" value="10">
+          </div>
+          <label class="check"><input type="checkbox" id="simVat" checked><div><div class="nm">부가세 10% 포함</div><div class="pr">공급가액 + 의뢰자 수수료 기준</div></div></label>
+          <button class="btn" id="simSync">관리자 정책값 불러오기</button>
+        </div>
+      </div>
+
+      <div class="grid" style="gap:16px">
+        <div class="card">
+          <div class="card-head"><div><h3>결제액 분배</h3><div class="sub" id="simTotalNote">총 결제액 기준</div></div></div>
+          <div class="card-pad">
+            <div class="simbar" id="simBar"></div>
+            <div class="grid g2" style="margin-top:16px;gap:22px">
+              <div class="legend" id="simLegend"></div>
+              <div class="legend" id="simLegend2"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>항목별 계산</h3></div>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>구분</th><th>계산식</th><th class="num">금액</th><th class="num">비중</th></tr></thead>
+            <tbody id="simTable"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head"><div><h2>에스크로 정산 흐름</h2><p>의뢰자 결제 → 플랫폼 예치 → 행사 종료 → 수수료 차감 정산 → 세금계산서 발행</p></div></div>
+    <div class="escrow-flow">
+      <div class="n on"><span class="i">01</span><b>의뢰자 결제</b>카드·계좌이체로 베뉴 대금 + 수수료 + 부가세 결제</div>
+      <div class="n"><span class="i">02</span><b>플랫폼 예치</b>행사 전까지 에스크로 계좌에 보관, 베뉴에는 입금하지 않음</div>
+      <div class="n"><span class="i">03</span><b>행사 진행</b>당일 체크인·시설 확인, 문제 발생 시 분쟁 접수</div>
+      <div class="n"><span class="i">04</span><b>정산 확정</b>행사 종료 D+3 수수료 차감 후 정산액 확정</div>
+      <div class="n"><span class="i">05</span><b>입금·계산서</b>D+7 베뉴 입금, 의뢰자·베뉴 세금계산서 발행</div>
+    </div>
+
+    <div class="section-head"><div><h2>추가 수익 모델</h2><p>거래 수수료 외에 베뉴·의뢰자 양쪽에서 발생하는 부가 수익</p></div></div>
+    <div class="grid g3" id="extraRevenue"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="fin">
+    <div>VENUE MICE · MICE Venue Hub — 기획서 부속 인터랙티브 프로토타입 (v0.9, 2026-11-28)</div>
+    <div>모든 금액·베뉴 정보는 데모용 예시입니다. 실제 계약 조건과 다를 수 있습니다.</div>
+  </div>
+</footer>
+
+<div id="modal" class="modal-back hidden" role="dialog" aria-modal="true"><div class="modal"><div class="modal-head"><h3 id="modalTitle">제목</h3><button class="xbtn" id="modalClose" aria-label="닫기">✕</button></div><div class="modal-body" id="modalBody"></div></div></div>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+<script>
+'use strict';
+/* ============================================================
+   VENUE MICE — prototype app (offline, no dependencies)
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const won  = n => '₩' + Math.round(n).toLocaleString('ko-KR');
+const num  = n => Math.round(n).toLocaleString('ko-KR');
+const pct  = n => (Math.round(n * 10) / 10).toFixed(1) + '%';
+const esc  = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+function wonShort(n){
+  n = Math.round(n);
+  if (Math.abs(n) >= 100000000) { const v = n / 100000000; return (Math.round(v * 10) / 10).toString().replace(/\.0$/, '') + '억'; }
+  if (Math.abs(n) >= 10000) { const v = n / 10000; return (Math.round(v * 10) / 10).toString().replace(/\.0$/, '') + '만'; }
+  return num(n);
+}
+function wonK(n){
+  n = Math.round(n);
+  const eok = Math.floor(n / 100000000);
+  const man = Math.round((n % 100000000) / 10000);
+  if (eok && man) return eok + '억 ' + man.toLocaleString('ko-KR') + '만원';
+  if (eok) return eok + '억원';
+  if (man) return man.toLocaleString('ko-KR') + '만원';
+  return num(n) + '원';
+}
+const wonB = n => wonK(n);
+function dstr(iso){
+  if (!iso) return '-';
+  const [y, m, d] = iso.split('-').map(Number);
+  const wd = ['일','월','화','수','목','금','토'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${y}.${String(m).padStart(2,'0')}.${String(d).padStart(2,'0')} (${wd})`;
+}
+
+/* ---------------- master data ---------------- */
+const SETUPS = [
+  {key:'theater',   label:'극장식',    icon:'🎭', hint:'무대 정면 일렬 착석'},
+  {key:'classroom', label:'강의식',    icon:'🎓', hint:'책상·의자 2인 1조'},
+  {key:'banquet',   label:'연회식',    icon:'🍽️', hint:'10인 원형 테이블'},
+  {key:'reception', label:'리셉션',    icon:'🥂', hint:'스탠딩·칵테일'},
+  {key:'ushape',    label:'U자형',     icon:'🪑', hint:'토론·회의'},
+  {key:'booth',     label:'전시·부스', icon:'🧱', hint:'3×2m 표준 부스'}
+];
+const EQUIP = [
+  {key:'sound', label:'음향 시스템',   desc:'무선마이크 4 + 스피커'},
+  {key:'light', label:'조명 시스템',   desc:'무빙·컬러 조명'},
+  {key:'led',   label:'LED 스크린',    desc:'와이드 1면'},
+  {key:'booth', label:'동시통역 부스', desc:'2인용·수신기 포함'},
+  {key:'stage', label:'무대·백드롭',   desc:'가변 무대'},
+  {key:'mic',   label:'추가 무선마이크', desc:'1대'}
+];
+const CATER = [
+  {key:'buffet',   label:'뷔페'},
+  {key:'lunchbox', label:'도시락·박스식'},
+  {key:'snack',    label:'다과·커피'}
+];
+const AMEN = [
+  {key:'wifi',       label:'무료 와이파이'},
+  {key:'parking',    label:'주차 가능'},
+  {key:'valet',      label:'발렛 파킹'},
+  {key:'elevator',   label:'엘리베이터'},
+  {key:'accessible', label:'장애인 접근·화장실'},
+  {key:'waiting',    label:'대기실·VIP룸'},
+  {key:'hvac',       label:'개별 냉난방'},
+  {key:'security',   label:'보안·경비'},
+  {key:'power3',     label:'3상 전원'},
+  {key:'booth',      label:'동시통역 지원'},
+  {key:'catering',   label:'케이터링 주방'},
+  {key:'storage',    label:'창고·보관실'},
+  {key:'dock',       label:'화물 하역장'},
+  {key:'stage',      label:'고정 무대'},
+  {key:'natural',    label:'자연광'},
+  {key:'terrace',    label:'테라스·야외'},
+  {key:'lounge',     label:'라운지'},
+  {key:'sound',      label:'기본 음향'}
+];
+const AMEN_LABEL = Object.fromEntries(AMEN.map(a => [a.key, a.label]));
+const GRADE_LABEL = {partner:'파트너', premium:'프리미엄', standard:'스탠다드'};
+const STATUS = {
+  requested: {label:'예약 요청', badge:'b-gold'},
+  accepted:  {label:'베뉴 수락', badge:'b-blue'},
+  escrow:    {label:'에스크로 예치', badge:'b-blue'},
+  done:      {label:'행사 종료', badge:'b-navy'},
+  settled:   {label:'정산 완료', badge:'b-green'},
+  rejected:  {label:'반려', badge:'b-red'}
+};
+const VSTATUS = {
+  approved: {label:'승인 완료', badge:'b-green'},
+  pending:  {label:'검수 대기', badge:'b-gold'},
+  rejected: {label:'반려', badge:'b-red'},
+  paused:   {label:'운영 중지', badge:'b-gray'}
+};
+
+const VENUES = [
+  {
+    id:'v1', name:'코엑스 컨벤션홀 A', type:'컨벤션센터', region:'서울 강남구', district:'강남',
+    addr:'서울 강남구 영동대로 513, 3층', area:1650, ceiling:9.0,
+    cap:{theater:1200, classroom:720, banquet:800, reception:1000, ushape:120, booth:90},
+    price:{fullDay:12000000, halfDay:7200000, hourly:1800000},
+    equip:{sound:1800000, light:1500000, led:3500000, booth:2200000, stage:1200000, mic:180000},
+    catering:{buffet:88000, lunchbox:28000, snack:18000},
+    parking:{unit:5000, capacity:850},
+    grade:'partner', rating:4.8, reviews:126, status:'approved', owner:'코엑스베뉴파트너스',
+    tags:['1,200석','동시통역','전시 연계','주차 850대'],
+    pal:['#061826','#0C3348','#1E7A6A'], scene:'hall',
+    amenities:['wifi','parking','elevator','accessible','waiting','hvac','security','power3','booth','catering','storage','dock','stage'],
+    cancel:'행사 30일 전까지 100% 환불 · 14일 전 70% · 7일 전 40% · 7일 이내 환불 불가',
+    docs:{biz:true, plan:true, insurance:true}
+  },
+  {
+    id:'v2', name:'여의도 그랜드 호텔 그랜드볼룸', type:'호텔 연회장', region:'서울 영등포구', district:'영등포',
+    addr:'서울 영등포구 여의대로 108, 5층', area:980, ceiling:7.5,
+    cap:{theater:900, classroom:540, banquet:600, reception:700, ushape:90, booth:60},
+    price:{fullDay:9500000, halfDay:5700000, hourly:1450000},
+    equip:{sound:1400000, light:1200000, led:2800000, booth:1800000, stage:900000, mic:150000},
+    catering:{buffet:110000, lunchbox:35000, snack:22000},
+    parking:{unit:6000, capacity:400},
+    grade:'premium', rating:4.9, reviews:208, status:'approved', owner:'박효정',
+    tags:['5성급','연회 600석','샹들리에','발렛'],
+    pal:['#0B1626','#1B2F4A','#C9A227'], scene:'ballroom',
+    amenities:['wifi','parking','valet','elevator','accessible','waiting','hvac','security','power3','catering','stage','sound'],
+    cancel:'행사 45일 전까지 100% 환불 · 21일 전 60% · 10일 전 30% · 10일 이내 환불 불가(보증금 제외)',
+    docs:{biz:true, plan:true, insurance:true}
+  },
+  {
+    id:'v3', name:'성수 루프탑 하우스', type:'유니크베뉴', region:'서울 성동구', district:'성동',
+    addr:'서울 성동구 성수이로 118, 4층 루프탑', area:320, ceiling:4.2,
+    cap:{theater:120, classroom:70, banquet:100, reception:150, ushape:40, booth:20},
+    price:{fullDay:3200000, halfDay:1900000, hourly:480000},
+    equip:{sound:700000, light:600000, led:900000, booth:0, stage:400000, mic:80000},
+    catering:{buffet:65000, lunchbox:22000, snack:15000},
+    parking:{unit:3000, capacity:15},
+    grade:'standard', rating:4.6, reviews:74, status:'approved', owner:'박효정',
+    tags:['루프탑','브랜드 팝업','자연광','성수'],
+    pal:['#0A1D22','#12463F','#5FE3B6'], scene:'loft',
+    amenities:['wifi','parking','elevator','natural','terrace','lounge','sound','catering','waiting'],
+    cancel:'행사 14일 전까지 100% 환불 · 7일 전 50% · 7일 이내 환불 불가',
+    docs:{biz:true, plan:true, insurance:false}
+  },
+  {
+    id:'v4', name:'광화문 세미나 라운지', type:'세미나실', region:'서울 종로구', district:'종로',
+    addr:'서울 종로구 새문안로 76, 9층', area:120, ceiling:3.0,
+    cap:{theater:48, classroom:32, banquet:30, reception:45, ushape:22, booth:8},
+    price:{fullDay:1100000, halfDay:650000, hourly:180000},
+    equip:{sound:250000, light:180000, led:400000, booth:0, stage:0, mic:50000},
+    catering:{buffet:0, lunchbox:18000, snack:12000},
+    parking:{unit:4000, capacity:12},
+    grade:'standard', rating:4.5, reviews:51, status:'approved', owner:'광화문워크스페이스',
+    tags:['소규모','워크숍','도심','역세권'],
+    pal:['#101B2A','#20334D','#7FB2FF'], scene:'lounge',
+    amenities:['wifi','parking','elevator','accessible','hvac','natural','sound','lounge'],
+    cancel:'행사 7일 전까지 100% 환불 · 3일 전 50% · 3일 이내 환불 불가',
+    docs:{biz:true, plan:true, insurance:true}
+  },
+  {
+    id:'v5', name:'한남동 갤러리 하우스', type:'유니크베뉴', region:'서울 용산구', district:'용산',
+    addr:'서울 용산구 이태원로 240, 1층', area:210, ceiling:5.5,
+    cap:{theater:80, classroom:50, banquet:60, reception:100, ushape:30, booth:12},
+    price:{fullDay:2400000, halfDay:1400000, hourly:360000},
+    equip:{sound:500000, light:400000, led:700000, booth:0, stage:300000, mic:60000},
+    catering:{buffet:55000, lunchbox:20000, snack:13000},
+    parking:{unit:0, capacity:5},
+    grade:'standard', rating:0, reviews:0, status:'pending', owner:'갤러리하우스',
+    tags:['갤러리','전시','한남동'],
+    pal:['#161826','#2A2947','#B9A6FF'], scene:'gallery',
+    amenities:['wifi','elevator','natural','lounge','catering','waiting'],
+    cancel:'행사 14일 전까지 100% 환불 · 7일 전 50% · 7일 이내 환불 불가',
+    docs:{biz:true, plan:false, insurance:false},
+    rejectNote:'도면 파일이 누락되었습니다. 세팅별 배치도(평면도)를 PDF·PNG로 첨부해 주세요.'
+  }
+];
+
+const state = {
+  view:'client',
+  q:{ venueId:'v2', setup:'theater', rentMode:'full', days:1, hours:4, ppl:300,
+      equip:{}, catering:'buffet', parking:40, date:'2026-12-15' },
+  fees:{ client:5, host:10, useGrade:true, grade:{partner:8, premium:10, standard:12} },
+  hostTab:'venue',
+  lastQuoteVenue:null
+};
+
+/* ---------------- booking helpers ---------------- */
+let bkSeq = 420;
+function mkBooking(o){
+  const supply = o.supply;
+  const cRate = o.clientPct != null ? o.clientPct : state.fees.client;
+  const hRate = o.hostPct != null ? o.hostPct : 10;
+  const clientFee = Math.round(supply * cRate / 100);
+  const vat = o.vat === false ? 0 : Math.round((supply + clientFee) * 0.10);
+  const hostFee = Math.round(supply * hRate / 100);
+  return {
+    id:o.id, venueId:o.venueId, client:o.client, eventDate:o.eventDate, days:o.days || 1,
+    ppl:o.ppl, setup:o.setup, status:o.status || 'requested', createdAt:o.createdAt || '2026-11-27',
+    supply, clientPct:cRate, hostPct:hRate, clientFee, vat,
+    total:supply + clientFee + vat, hostFee, hostPayout:supply - hostFee
+  };
+}
+const BOOKINGS = [
+  mkBooking({id:'BK-2611-0412', venueId:'v2', client:'한국MICE협회', eventDate:'2026-12-18', days:2, ppl:420,
+             setup:'banquet', supply:68900000, status:'requested', createdAt:'2026-11-27'}),
+  mkBooking({id:'BK-2611-0398', venueId:'v3', client:'(주)루멘브랜드', eventDate:'2026-12-08', days:1, ppl:120,
+             setup:'reception', supply:12300000, status:'escrow', createdAt:'2026-11-25'}),
+  mkBooking({id:'BK-2611-0360', venueId:'v2', client:'서울시 관광정책과', eventDate:'2026-11-22', days:1, ppl:300,
+             setup:'theater', supply:23700000, status:'done', createdAt:'2026-11-04'}),
+  mkBooking({id:'BK-2610-0288', venueId:'v1', client:'한국전시산업진흥회', eventDate:'2026-11-12', days:2, ppl:800,
+             setup:'theater', supply:53900000, status:'settled', createdAt:'2026-10-20'}),
+  mkBooking({id:'BK-2610-0271', venueId:'v4', client:'아라평생교육원', eventDate:'2026-11-06', days:1, ppl:32,
+             setup:'classroom', supply:1626000, status:'settled', createdAt:'2026-10-16'}),
+  mkBooking({id:'BK-2610-0255', venueId:'v3', client:'한국관광공사', eventDate:'2026-10-28', days:1, ppl:90,
+             setup:'theater', supply:5895000, status:'settled', createdAt:'2026-10-02'})
+];
+
+/* ============================================================
+   SVG — venue thumbnails (architectural render impression)
+   ============================================================ */
+function sceneSVG(v){
+  const p = v.pal || ['#0A1F31','#123B4D','#1E7A6A'];
+  const uid = 'sc-' + v.id;
+  const style = v.scene || 'hall';
+  let furniture = '';
+  if (style === 'hall'){
+    furniture = `
+      <g opacity=".82">
+        <rect x="120" y="258" width="400" height="10" rx="3" fill="#8FD9C4" opacity=".55"/>
+        <rect x="150" y="292" width="340" height="9" rx="3" fill="#7EC7D8" opacity=".4"/>
+        <rect x="100" y="326" width="440" height="9" rx="3" fill="#7EC7D8" opacity=".3"/>
+      </g>
+      <g>${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${140+i*45}" cy="${282+ (i%3)*34}" r="4.2" fill="#DCEFF7" opacity=".75"/>`).join('')}</g>`;
+  } else if (style === 'ballroom'){
+    furniture = `
+      <g>${[[190,286],[300,272],[410,282],[245,330],[355,325],[465,332],[150,336]].map(([x,y],i)=>
+        `<g><ellipse cx="${x}" cy="${y}" rx="34" ry="10" fill="#F1E3B8" opacity=".55"/><ellipse cx="${x}" cy="${y-6}" rx="22" ry="5" fill="#FFF6DC" opacity=".35"/>
+        <circle cx="${x-26}" cy="${y+6}" r="3.4" fill="#E7D9AE" opacity=".8"/><circle cx="${x+26}" cy="${y+6}" r="3.4" fill="#E7D9AE" opacity=".8"/>
+        <circle cx="${x}" cy="${y+12}" r="3.4" fill="#E7D9AE" opacity=".7"/></g>`).join('')}
+      </g>`;
+  } else if (style === 'loft'){
+    furniture = `
+      <g opacity=".9">
+        <rect x="120" y="300" width="150" height="26" rx="10" fill="#5FE3B6" opacity=".28"/>
+        <rect x="300" y="318" width="170" height="24" rx="10" fill="#5FE3B6" opacity=".2"/>
+        <rect x="470" y="296" width="60" height="46" rx="8" fill="#5FE3B6" opacity=".16"/>
+        <path d="M60 300 q40 -60 96 -20" stroke="#5FE3B6" stroke-width="4" fill="none" opacity=".45"/>
+        <path d="M520 300 q30 -70 78 -30" stroke="#5FE3B6" stroke-width="4" fill="none" opacity=".35"/>
+      </g>`;
+  } else if (style === 'lounge'){
+    furniture = `
+      <g opacity=".9">
+        <rect x="170" y="290" width="230" height="16" rx="8" fill="#9CC4FF" opacity=".35"/>
+        <rect x="170" y="326" width="110" height="14" rx="7" fill="#9CC4FF" opacity=".22"/>
+        <rect x="300" y="326" width="100" height="14" rx="7" fill="#9CC4FF" opacity=".22"/>
+      </g>`;
+  } else {
+    furniture = `<g opacity=".85">
+        <rect x="150" y="290" width="90" height="60" rx="4" fill="#C9B9FF" opacity=".28"/>
+        <rect x="260" y="290" width="70" height="60" rx="4" fill="#C9B9FF" opacity=".2"/>
+        <rect x="350" y="290" width="110" height="60" rx="4" fill="#C9B9FF" opacity=".14"/>
+      </g>`;
+  }
+  return `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset=".62" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient>
+      <linearGradient id="${uid}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p[2]}" stop-opacity=".05"/><stop offset=".5" stop-color="${p[2]}" stop-opacity=".28"/><stop offset="1" stop-color="${p[2]}" stop-opacity=".02"/></linearGradient>
+      <radialGradient id="${uid}c" cx="50%" cy="38%" r="58%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="640" height="360" fill="url(#${uid}a)"/>
+    <rect x="0" y="0" width="640" height="212" fill="url(#${uid}b)"/>
+    <rect x="0" y="0" width="640" height="360" fill="url(#${uid}c)"/>
+    <!-- ceiling truss & lights -->
+    <g stroke="${p[2]}" stroke-opacity=".5" stroke-width="1.5">
+      <line x1="40" y1="52" x2="600" y2="52"/><line x1="70" y1="74" x2="570" y2="74"/>
+    </g>
+    ${[110,205,300,395,490,565].map((x,i)=>`<g><line x1="${x}" y1="52" x2="${x}" y2="${74+(i%2)*8}" stroke="${p[2]}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="${x}" cy="${80+(i%2)*8}" r="5" fill="#FFF6D8" opacity=".85"/><circle cx="${x}" cy="${80+(i%2)*8}" r="14" fill="#FFF6D8" opacity=".12"/></g>`).join('')}
+    <polygon points="300,84 340,84 420,212 220,212" fill="#FFF3D0" opacity=".07"/>
+    <polygon points="180,84 210,84 250,212 120,212" fill="#FFF3D0" opacity=".05"/>
+    <!-- stage -->
+    <rect x="214" y="150" width="212" height="58" rx="4" fill="${p[2]}" opacity=".22"/>
+    <rect x="214" y="150" width="212" height="58" rx="4" fill="none" stroke="${p[2]}" stroke-opacity=".55"/>
+    <rect x="214" y="200" width="212" height="8" fill="#ffffff" opacity=".1"/>
+    <!-- floor perspective -->
+    <path d="M0 212 H640" stroke="${p[2]}" stroke-opacity=".35"/>
+    <g stroke="${p[2]}" stroke-opacity=".13">
+      ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${320+(i-3.5)*34}" y1="212" x2="${320+(i-3.5)*150}" y2="360"/>`).join('')}
+      <line x1="0" y1="240" x2="640" y2="240"/><line x1="0" y1="276" x2="640" y2="276"/><line x1="0" y1="322" x2="640" y2="322"/>
+    </g>
+    ${furniture}
+    <rect x="0" y="0" width="640" height="360" fill="none" stroke="#ffffff" stroke-opacity=".06"/>
+  </svg>`;
+}
+
+/* ============================================================
+   SVG — set-up specific floor plan (blueprint)
+   ============================================================ */
+function planSVG(v, key){
+  const cap = v.cap[key] || 0;
+  const R = {x:78, y:74, w:744, h:404};
+  const x0 = R.x, y0 = R.y, x1 = R.x + R.w, y1 = R.y + R.h, cx = x0 + R.w / 2;
+  const C = {wall:'#7FA8BF', wallIn:'#1A4256', seat:'#8FC7DA', table:'#E8D9A8', text:'#BFD8E6', dim:'#5F8AA3', accent:'#0FAF7F', bg:'#081C2B'};
+  const uid = 'pl-' + v.id + '-' + key;
+  const wM = Math.sqrt(v.area * 1.84), hM = v.area / wM, pxm = R.w / wM;
+  const stageW = key === 'booth' || key === 'reception' ? 0 : Math.min(v.type === '세미나실' ? 300 : 400, R.w * 0.56);
+  const stageY = y0 + 26, stageH = 54;
+  const seatTop = stageW ? stageY + stageH + 34 : y0 + 34;
+  const seatBottom = y1 - 42;
+  const availW = R.w - 96, availH = seatBottom - seatTop;
+  let seats = '', stage = '', extra = '';
+
+  /* --- stage --- */
+  if (stageW){
+    stage = `
+      <rect x="${cx - stageW/2}" y="${stageY}" width="${stageW}" height="${stageH}" rx="3" fill="${C.accent}" fill-opacity=".14" stroke="${C.accent}" stroke-opacity=".65"/>
+      <rect x="${cx - stageW/2 + 10}" y="${stageY + 8}" width="${stageW - 20}" height="${stageH - 16}" fill="none" stroke="${C.accent}" stroke-opacity=".25" stroke-dasharray="4 4"/>
+      <text x="${cx}" y="${stageY + stageH/2 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#7FEBC8" letter-spacing="1">STAGE · 무대</text>
+      <text x="${cx}" y="${stageY + stageH + 18}" text-anchor="middle" font-size="10.5" fill="${C.dim}">무대 ${(stageW/pxm).toFixed(1)} × ${(stageH/pxm).toFixed(1)} m</text>`;
+  } else if (key === 'booth'){
+    extra += `<rect x="${x0+30}" y="${y0+24}" width="130" height="34" rx="3" fill="${C.accent}" fill-opacity=".1" stroke="${C.accent}" stroke-opacity=".45"/>
+      <text x="${x0+95}" y="${y0+46}" text-anchor="middle" font-size="10.5" fill="#7FEBC8">등록 데스크</text>`;
+  } else {
+    extra += `<rect x="${cx-110}" y="${y0+24}" width="220" height="34" rx="3" fill="${C.accent}" fill-opacity=".1" stroke="${C.accent}" stroke-opacity=".45"/>
+      <text x="${cx}" y="${y0+46}" text-anchor="middle" font-size="10.5" fill="#7FEBC8">포토월 · 웰컴 데스크</text>`;
+  }
+
+  const seatEl = (x, y, w, h, r = 1.4, fill = C.seat, op = 0.75) =>
+    `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="${fill}" fill-opacity="${op}" stroke="${fill}" stroke-opacity="${op + 0.2}" stroke-width=".6"/>`;
+
+  if (key === 'theater'){
+    const cols = clamp(Math.round(Math.sqrt(cap * 2.3)), 5, 46);
+    const rows = Math.max(1, Math.ceil(cap / cols));
+    const px = availW / cols, py = availH / rows;
+    const sw = Math.min(10, px * 0.56), sh = Math.min(8, py * 0.52);
+    for (let r = 0; r < rows; r++){
+      const inRow = Math.min(cols, cap - r * cols);
+      for (let c = 0; c < cols; c++){
+        if (c >= inRow) break;
+        if (cols >= 16 && Math.abs(c - (cols - 1) / 2) < 0.61) continue;
+        const x = cx - (cols * px) / 2 + c * px + (px - sw) / 2;
+        const y = seatTop + r * py + (py - sh) / 2;
+        seats += seatEl(x, y, sw, sh, 1.2);
+      }
+    }
+    if (cols >= 16) extra += `<line x1="${cx}" y1="${seatTop - 6}" x2="${cx}" y2="${seatBottom + 6}" stroke="${C.dim}" stroke-opacity=".35" stroke-dasharray="3 5"/>`;
+  }
+
+  if (key === 'classroom'){
+    const desks = Math.ceil(cap / 2);
+    const cols = clamp(Math.round(Math.sqrt(desks * 1.9)), 3, 14);
+    const rows = Math.max(1, Math.ceil(desks / cols));
+    const cw = availW / cols, ch = availH / rows;
+    const tw = Math.min(52, cw * 0.74), th = Math.min(13, ch * 0.3);
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        if (r * cols + c >= desks) break;
+        const x = cx - (cols * cw) / 2 + c * cw + (cw - tw) / 2;
+        const y = seatTop + r * ch + ch * 0.36;
+        seats += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="2" fill="${C.table}" fill-opacity=".26" stroke="${C.table}" stroke-opacity=".55" stroke-width=".7"/>
+          <rect x="${(x + tw*0.16).toFixed(1)}" y="${(y - 6).toFixed(1)}" width="${(tw*0.28).toFixed(1)}" height="4.4" rx="1.2" fill="${C.seat}" fill-opacity=".8"/>
+          <rect x="${(x + tw*0.56).toFixed(1)}" y="${(y - 6).toFixed(1)}" width="${(tw*0.28).toFixed(1)}" height="4.4" rx="1.2" fill="${C.seat}" fill-opacity=".8"/>`;
+      }
+    }
+  }
+
+  if (key === 'banquet'){
+    const tables = Math.max(1, Math.ceil(cap / 10));
+    const cols = clamp(Math.round(Math.sqrt(tables * 1.55)), 2, 10);
+    const rows = Math.max(1, Math.ceil(tables / cols));
+    const cw = availW / cols, ch = availH / rows;
+    const rad = Math.min(28, Math.min(cw, ch) * 0.3);
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        const idx = r * cols + c;
+        if (idx >= tables) break;
+        const x = cx - (cols * cw) / 2 + c * cw + cw / 2;
+        const y = seatTop + r * ch + ch / 2;
+        let chairs = '';
+        for (let k = 0; k < 10; k++){
+          const a = (Math.PI * 2 * k) / 10 - Math.PI / 2;
+          chairs += `<circle cx="${(x + Math.cos(a) * (rad + 7)).toFixed(1)}" cy="${(y + Math.sin(a) * (rad + 7)).toFixed(1)}" r="2.8" fill="${C.seat}" fill-opacity=".55"/>`;
+        }
+        seats += `${chairs}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${C.table}" fill-opacity=".2" stroke="${C.table}" stroke-opacity=".55"/>
+          <text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="${C.table}" fill-opacity=".75">${idx + 1}</text>`;
+      }
+    }
+  }
+
+  if (key === 'reception'){
+    const tables = Math.max(1, Math.ceil(cap / 8));
+    const cols = clamp(Math.round(Math.sqrt(tables * 1.9)), 3, 12);
+    const rows = Math.max(1, Math.ceil(tables / cols));
+    const cw = availW / cols, ch = availH / rows;
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        if (r * cols + c >= tables) break;
+        const x = cx - (cols * cw) / 2 + c * cw + cw / 2;
+        const y = seatTop + r * ch + ch / 2;
+        seats += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${C.table}" fill-opacity=".18" stroke="${C.table}" stroke-opacity=".5"/>`;
+      }
+    }
+    extra += `<rect x="${x0 + 26}" y="${y1 - 76}" width="150" height="22" rx="3" fill="${C.accent}" fill-opacity=".12" stroke="${C.accent}" stroke-opacity=".4"/>
+      <text x="${x0 + 101}" y="${y1 - 61}" text-anchor="middle" font-size="9.5" fill="#7FEBC8">BAR</text>
+      <rect x="${x1 - 176}" y="${y1 - 76}" width="150" height="22" rx="3" fill="${C.accent}" fill-opacity=".12" stroke="${C.accent}" stroke-opacity=".4"/>
+      <text x="${x1 - 101}" y="${y1 - 61}" text-anchor="middle" font-size="9.5" fill="#7FEBC8">FINGER FOOD</text>`;
+  }
+
+  if (key === 'ushape'){
+    const tw = 24, topY = seatTop + 6, botY = seatBottom - 8;
+    const halfW = Math.min(250, availW / 2 - 30);
+    seats = `
+      <path d="M ${cx - halfW} ${topY} V ${botY} H ${cx + halfW} V ${topY}" fill="none" stroke="${C.table}" stroke-opacity=".5" stroke-width="${tw}" stroke-linejoin="round"/>
+      <path d="M ${cx - halfW} ${topY} V ${botY} H ${cx + halfW} V ${topY}" fill="none" stroke="${C.table}" stroke-opacity=".22" stroke-width="${tw - 8}" stroke-linejoin="round"/>`;
+    let chairs = '';
+    for (let i = 0; i < 10; i++){
+      const yy = topY + 34 + i * ((botY - topY - 60) / 9);
+      chairs += seatEl(cx - halfW - tw / 2 - 9, yy, 7, 9, 1.5) + seatEl(cx + halfW + tw / 2 + 2, yy, 7, 9, 1.5);
+    }
+    for (let i = 0; i < 8; i++){
+      const xx = cx - halfW + 40 + i * ((halfW * 2 - 80) / 7);
+      chairs += seatEl(xx, topY + tw / 2 + 4, 8, 6, 1.2);
+      chairs += seatEl(xx, botY - tw / 2 - 10, 8, 6, 1.2);
+    }
+    seats += chairs;
+  }
+
+  if (key === 'booth'){
+    const booths = cap;
+    const cols = 10;
+    const rows = Math.max(1, Math.ceil(booths / cols));
+    const cw = (availW) / cols, chh = Math.min(58, availH / rows);
+    let cells = '';
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        const idx = r * cols + c;
+        if (idx >= booths) break;
+        const w = cw * 0.82, h = chh * 0.7;
+        const x = cx - (cols * cw) / 2 + c * cw + (cw - w) / 2;
+        const y = seatTop + r * chh;
+        cells += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${C.seat}" fill-opacity=".1" stroke="${C.seat}" stroke-opacity=".45"/>
+          <text x="${(x + w/2).toFixed(1)}" y="${(y + h/2 + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="${C.seat}" fill-opacity=".7">${idx + 1}</text>`;
+      }
+    }
+    seats = cells;
+  }
+
+  /* --- dimensions & furniture markers --- */
+  const dims = `
+    <g stroke="${C.dim}" stroke-width="1">
+      <line x1="${x0}" y1="${y0 - 20}" x2="${x1}" y2="${y0 - 20}"/>
+      <line x1="${x0}" y1="${y0 - 26}" x2="${x0}" y2="${y0 - 14}"/>
+      <line x1="${x1}" y1="${y0 - 26}" x2="${x1}" y2="${y0 - 14}"/>
+      <line x1="${x0 - 20}" y1="${y0}" x2="${x0 - 20}" y2="${y1}"/>
+      <line x1="${x0 - 26}" y1="${y0}" x2="${x0 - 14}" y2="${y0}"/>
+      <line x1="${x0 - 26}" y1="${y1}" x2="${x0 - 14}" y2="${y1}"/>
+    </g>
+    <text x="${cx}" y="${y0 - 26}" text-anchor="middle" font-size="10.5" fill="${C.dim}">${wM.toFixed(1)} m</text>
+    <text x="${x0 - 30}" y="${y0 + R.h/2}" text-anchor="middle" font-size="10.5" fill="${C.dim}" transform="rotate(-90 ${x0 - 30} ${y0 + R.h/2})">${hM.toFixed(1)} m</text>`;
+
+  const door = `
+    <rect x="${cx - 46}" y="${y1 - 4}" width="92" height="8" fill="${C.bg}"/>
+    <path d="M ${cx - 46} ${y1} q 0 30 46 30" fill="none" stroke="${C.dim}" stroke-opacity=".55" stroke-dasharray="3 3"/>
+    <path d="M ${cx - 46} ${y1} h 92" stroke="${C.dim}" stroke-opacity=".55" stroke-dasharray="3 3"/>
+    <text x="${cx}" y="${y1 + 30}" text-anchor="middle" font-size="9.5" fill="${C.text}" opacity=".8">출입구 · 로비</text>`;
+
+  const corners = `
+    <g fill="${C.text}" opacity=".5" font-size="9">
+      <text x="${x1 - 16}" y="${y0 + 20}" text-anchor="end">AV 콘트롤</text>
+    </g>
+    <rect x="${x1 - 62}" y="${y0 + 26}" width="44" height="24" rx="2" fill="none" stroke="${C.dim}" stroke-opacity=".6" stroke-dasharray="2 2"/>
+    <rect x="${x0 + 10}" y="${y0 + 10}" width="26" height="26" rx="2" fill="none" stroke="${C.dim}" stroke-opacity=".5" stroke-dasharray="2 2"/>
+    <text x="${x0 + 23}" y="${y0 + 27}" text-anchor="middle" font-size="8" fill="${C.dim}">WC</text>`;
+
+  return `<svg viewBox="0 0 900 560" role="img" aria-label="${esc(v.name)} ${SETUPS.find(s => s.key === key).label} 배치도">
+    <defs>
+      <pattern id="${uid}-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M24 0 H0 V24" fill="none" stroke="#ffffff" stroke-opacity=".035"/>
+      </pattern>
+      <linearGradient id="${uid}-rf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0E2A3D"/><stop offset="1" stop-color="#0A2130"/>
+      </linearGradient>
+    </defs>
+    <rect width="900" height="560" fill="${C.bg}"/>
+    <rect width="900" height="560" fill="url(#${uid}-grid)"/>
+    <text x="78" y="36" font-size="14.5" font-weight="800" fill="#DCEBF5">${esc(v.name)} <tspan fill="#6E93A8" font-weight="600">· ${SETUPS.find(s => s.key === key).label} 배치</tspan></text>
+    <text x="822" y="36" text-anchor="end" font-size="10.5" fill="#6E93A8">면적 ${num(v.area)}㎡ · 층고 ${v.ceiling}m</text>
+    <rect x="${x0}" y="${y0}" width="${R.w}" height="${R.h}" fill="url(#${uid}-rf)"/>
+    <rect x="${x0}" y="${y0}" width="${R.w}" height="${R.h}" fill="none" stroke="${C.wall}" stroke-width="7" stroke-opacity=".85"/>
+    <rect x="${x0 + 4}" y="${y0 + 4}" width="${R.w - 8}" height="${R.h - 8}" fill="none" stroke="${C.wallIn}" stroke-width="1.5"/>
+    ${dims}
+    ${stage}${extra}${seats}${corners}${door}
+    <g>
+      <rect x="${x0}" y="${y1 + 42}" width="120" height="22" rx="4" fill="#0FAF7F" fill-opacity=".16" stroke="#0FAF7F" stroke-opacity=".5"/>
+      <text x="${x0 + 60}" y="${y1 + 57}" text-anchor="middle" font-size="11" font-weight="800" fill="#7FEBC8">수용 ${num(cap)}명</text>
+      <text x="${x0 + 132}" y="${y1 + 57}" font-size="10" fill="#6E93A8">${SETUPS.find(s => s.key === key).hint} · 도식 축척 1:200</text>
+    </g>
+  </svg>`;
+}
+
+/* ============================================================
+   Pricing / quote engine
+   ============================================================ */
+const getVenue = id => VENUES.find(v => v.id === id);
+function hostRate(v){
+  if (!v) return state.fees.host;
+  return state.fees.useGrade ? (state.fees.grade[v.grade] ?? state.fees.host) : state.fees.host;
+}
+function rentAmount(v, q){
+  if (!v) return 0;
+  if (q.rentMode === 'full')   return v.price.fullDay * q.days;
+  if (q.rentMode === 'half')   return v.price.halfDay * q.days;
+  return v.price.hourly * q.hours;
+}
+function rentLabel(q){
+  if (q.rentMode === 'full') return `대관료 (종일 × ${q.days}일)`;
+  if (q.rentMode === 'half') return `대관료 (반일 × ${q.days}일)`;
+  return `대관료 (시간당 × ${q.hours}시간)`;
+}
+function calcQuote(v, q){
+  const rent = rentAmount(v, q);
+  const equipLines = [];
+  let equipTotal = 0;
+  Object.entries(q.equip || {}).forEach(([k, n]) => {
+    if (!n || !v.equip[k]) return;
+    const unit = v.equip[k];
+    const amt = unit * n;
+    equipTotal += amt;
+    equipLines.push({ label: `${EQUIP.find(e => e.key === k).label} × ${n}`, amt, unit, qty:n, key:k });
+  });
+  const catUnit = q.catering !== 'none' ? (v.catering[q.catering] || 0) : 0;
+  const catAmt = catUnit * q.ppl;
+  const parkUnit = v.parking.unit || 0;
+  const parkAmt = parkUnit * (q.parking || 0);
+  const supply = rent + equipTotal + catAmt + parkAmt;
+  const cRate = state.fees.client;
+  const clientFee = Math.round(supply * cRate / 100);
+  const vat = Math.round((supply + clientFee) * 0.10);
+  const total = supply + clientFee + vat;
+  const hRate = hostRate(v);
+  const hostFee = Math.round(supply * hRate / 100);
+  const cap = v.cap[q.setup] || 0;
+  return { rent, equipLines, equipTotal, catUnit, catAmt, parkUnit, parkAmt, supply,
+           cRate, clientFee, vat, total, hRate, hostFee, hostPayout: supply - hostFee,
+           cap, over: q.ppl > cap, platform: clientFee + hostFee };
+}
+
+/* ============================================================
+   Small UI helpers
+   ============================================================ */
+let toastT;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function openModal(title, html, opts = {}){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+  $('#modal').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  if (opts.after) setTimeout(opts.after, 30);
+}
+function closeModal(){
+  $('#modal').classList.add('hidden');
+  $('#modalBody').innerHTML = '';
+  document.body.style.overflow = '';
+}
+$('#modalClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(); });
+
+function statusStepper(status){
+  const seq = ['requested','accepted','escrow','done','settled'];
+  const idx = Math.max(0, seq.indexOf(status));
+  const labels = ['예약 요청','베뉴 수락','에스크로 예치','행사 종료','정산 완료'];
+  return `<div class="stepper">${labels.map((l, i) =>
+    `<div class="step ${i < idx ? 'done' : i === idx ? 'now' : ''}"><div class="bub">${i < idx ? '✓' : i + 1}</div><span class="t">${l}</span></div>`).join('')}</div>`;
+}
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+function goto(view){
+  state.view = view;
+  $$('.view').forEach(v => v.classList.add('hidden'));
+  $('#view-' + view).classList.remove('hidden');
+  $$('.role').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (view === 'host') renderHost();
+  if (view === 'admin') renderAdmin();
+  if (view === 'sim') renderSim();
+}
+function resetClientView(){
+  const d = $('#venueDetail');
+  if (!d.classList.contains('hidden')){
+    d.classList.add('hidden');
+    $('#venueGrid').classList.remove('hidden');
+    $$('#view-client .hero, #view-client .filterbar').forEach(el => el.classList.remove('hidden'));
+    renderClient();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+}
+$$('.role').forEach(btn => btn.addEventListener('click', () => {
+  if (btn.dataset.view === 'client') resetClientView();
+  goto(btn.dataset.view);
+}));
+
+/* ============================================================
+   CLIENT — filters & list
+   ============================================================ */
+function buildFilters(){
+  const base = VENUES.filter(v => ['approved','pending'].includes(v.status));
+  const regions = [...new Set(base.map(v => v.district))];
+  $('#fRegion').innerHTML = `<option value="">전체 지역</option>` + regions.map(r => `<option value="${r}">서울 ${r}구</option>`).join('');
+  const types = [...new Set(base.map(v => v.type))];
+  $('#fType').innerHTML = `<option value="">전체 유형</option>` + types.map(t => `<option value="${t}">${t}</option>`).join('');
+  $('#fSetup').innerHTML = `<option value="">세팅 무관</option>` + SETUPS.map(s => `<option value="${s.key}">${s.icon} ${s.label}</option>`).join('');
+}
+function maxCap(v){ return Math.max(...Object.values(v.cap)); }
+function filteredVenues(){
+  const kw = $('#fKeyword').value.trim().toLowerCase();
+  const rg = $('#fRegion').value, ty = $('#fType').value, st = $('#fSetup').value;
+  const cap = parseInt($('#fCap').value || '0', 10);
+  let list = VENUES.filter(v => ['approved','pending'].includes(v.status));
+  if (kw) list = list.filter(v => (v.name + v.region + v.type + v.tags.join(' ') + v.addr).toLowerCase().includes(kw));
+  if (rg) list = list.filter(v => v.district === rg);
+  if (ty) list = list.filter(v => v.type === ty);
+  if (st) list = list.filter(v => (v.cap[st] || 0) > 0);
+  if (cap) list = list.filter(v => maxCap(v) >= cap);
+  const sort = $('#fSort').value;
+  list.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'approved' ? -1 : 1;
+    if (sort === 'cap') return maxCap(b) - maxCap(a);
+    if (sort === 'price') return a.price.fullDay - b.price.fullDay;
+    if (sort === 'rating') return b.rating - a.rating;
+    return (b.rating * 20 + b.reviews / 10) - (a.rating * 20 + a.reviews / 10);
+  });
+  return list;
+}
+function renderClient(){
+  const list = filteredVenues();
+  $('#venueCount').textContent = list.filter(v => v.status === 'approved').length;
+  $('#heroVenues').textContent = VENUES.filter(v => v.status === 'approved').length;
+  $('#venueGrid').innerHTML = list.length ? list.map(v => {
+    const pending = v.status !== 'approved';
+    return `<article class="vcard ${pending ? 'pending' : ''}" role="button" tabindex="0" data-venue="${v.id}" aria-label="${esc(v.name)} 상세 보기">
+      <div class="thumb">
+        ${sceneSVG(v)}
+        <div class="over">
+          ${pending ? `<span class="badge b-gold">검수 대기</span>` : `<span class="badge b-green">즉시 예약</span>`}
+          <span class="badge b-navy" style="background:rgba(6,19,32,.66);color:#DCEBF5">${v.type}</span>
+        </div>
+        ${v.rating ? `<div class="rate">★ ${v.rating.toFixed(1)} <span style="opacity:.75">(${v.reviews})</span></div>` : `<div class="rate">신규</div>`}
+      </div>
+      <div class="body">
+        <div>
+          <h3>${esc(v.name)}</h3>
+          <div class="loc">📍 ${esc(v.region)} · ${esc(v.addr.split(',')[0])}</div>
+        </div>
+        <div class="tags">${v.tags.slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="foot">
+          <div class="price"><span>종일 대관</span><b class="mono">${wonB(v.price.fullDay)}</b><span>부터 · 부가세 별도</span></div>
+          <div class="cap">최대 ${num(maxCap(v))}명<br><span class="muted" style="font-weight:600">${num(v.area)}㎡</span></div>
+        </div>
+      </div>
+    </article>`;
+  }).join('') : `<div class="empty" style="grid-column:1/-1"><div style="font-size:26px;margin-bottom:6px">🔍</div><b>조건에 맞는 베뉴가 없습니다.</b><div class="small">인원·지역 조건을 넓히거나 검색어를 지워보세요.</div></div>`;
+
+  $$('#venueGrid .vcard').forEach(card => {
+    const open = () => openVenue(card.dataset.venue);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+}
+['#fKeyword','#fRegion','#fType','#fCap','#fSetup','#fSort'].forEach(sel => {
+  $(sel).addEventListener('input', renderClient);
+  $(sel).addEventListener('change', renderClient);
+});
+$('#fReset').addEventListener('click', () => {
+  ['#fKeyword','#fRegion','#fType','#fCap','#fSetup'].forEach(s => $(s).value = '');
+  $('#fSort').value = 'reco';
+  renderClient();
+});
+$('#fDate').addEventListener('change', e => {
+  state.q.date = e.target.value;
+  $('#dateNote').textContent = `${dstr(state.q.date)} 기준으로 견적·예약 요청이 진행됩니다.`;
+  if (state.q.venueId) renderQuoteSummary();
+});
+
+/* ============================================================
+   VENUE DETAIL
+   ============================================================ */
+function openVenue(id){
+  const v = getVenue(id);
+  if (!v) return;
+  state.q.venueId = id;
+  state.q.setup = SETUPS.find(s => (v.cap[s.key] || 0) > 0)?.key || 'theater';
+  const caps = SETUPS.map(s => v.cap[s.key] || 0);
+  state.q.ppl = Math.min(state.q.ppl || 100, Math.max(...caps));
+  state.q.equip = {};
+  state.q.equipOpen = false;
+  state.q.catering = (v.catering.buffet ? 'buffet' : v.catering.lunchbox ? 'lunchbox' : 'none');
+  state.q.parking = Math.min(30, v.parking.capacity || 0);
+  $('#venueGrid').classList.add('hidden');
+  $('#view-client .hero').classList.add('hidden');
+  $('#fKeyword').closest('.filterbar').classList.add('hidden');
+  $('#fKeyword').closest('.filterbar').nextElementSibling.classList.add('hidden');
+  $('#venueDetail').classList.remove('hidden');
+  renderDetail();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function backToList(){
+  $('#venueDetail').classList.add('hidden');
+  $('#view-client .hero').classList.remove('hidden');
+  $('#venueGrid').classList.remove('hidden');
+  $('#fKeyword').closest('.filterbar').classList.remove('hidden');
+  $('#fKeyword').closest('.filterbar').nextElementSibling.classList.remove('hidden');
+  renderClient();
+}
+function renderDetail(){
+  const v = getVenue(state.q.venueId);
+  const q = state.q;
+  const pending = v.status !== 'approved';
+  const maxC = maxCap(v);
+  const c0 = calcQuote(v, q);
+  const equipRows = EQUIP.filter(e => v.equip[e.key]).map(e => {
+    const on = (q.equip[e.key] || 0) > 0;
+    const n = q.equip[e.key] || 0;
+    return `<div class="check ${on ? 'on' : ''}" data-eq="${e.key}" role="button" tabindex="0">
+      <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" aria-label="${e.label}">
+      <div style="flex:1;min-width:0">
+        <div class="nm">${e.label}</div>
+        <div class="pr">${e.desc} · ${won(v.equip[e.key])}</div>
+      </div>
+      ${on ? `<div class="inline" style="gap:4px" data-stop="1">
+        <button class="btn btn-xs" data-qty="${e.key}" data-d="-1" aria-label="수량 줄이기">−</button>
+        <b class="mono" style="min-width:14px;text-align:center">${n}</b>
+        <button class="btn btn-xs" data-qty="${e.key}" data-d="1" aria-label="수량 늘리기">+</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  $('#venueDetail').innerHTML = `
+    <div class="backline"><button class="linkbtn" id="backBtn">← 베뉴 목록으로</button><span>·</span><span>${esc(v.type)}</span><span>·</span><span>${esc(v.region)}</span>${pending ? `<span class="badge b-gold">검수 대기</span>` : `<span class="badge b-green">예약 가능</span>`}</div>
+    <div class="detail-hero">
+      <div>
+        <h1>${esc(v.name)}</h1>
+        <div class="meta">
+          <span>📍 ${esc(v.addr)}</span>
+          ${v.rating ? `<span>★ <b>${v.rating.toFixed(1)}</b> (${v.reviews})</span>` : `<span class="badge b-blue">신규 등록</span>`}
+          <span class="badge b-navy">${GRADE_LABEL[v.grade] || '스탠다드'} 베뉴</span>
+          <span>최대 ${num(maxC)}명 · ${num(v.area)}㎡ · 층고 ${v.ceiling}m</span>
+        </div>
+      </div>
+      <div class="inline">
+        <button class="btn btn-sm" id="matBtn">세팅별 수용인원</button>
+        <button class="btn btn-sm" id="shareBtn">🔗 링크 복사</button>
+      </div>
+    </div>
+
+    <div class="detail-layout">
+      <div class="grid" style="gap:16px">
+        <div class="plan-card">
+          <div class="plan-tabs" role="tablist" id="planTabs">
+            ${SETUPS.filter(s => (v.cap[s.key] || 0) > 0).map(s =>
+              `<button class="plan-tab" role="tab" aria-selected="${s.key === q.setup}" data-setup="${s.key}"><span>${s.icon}</span>${s.label} <span style="opacity:.7">${num(v.cap[s.key])}</span></button>`).join('')}
+          </div>
+          <div class="plan-stage" id="planStage">${planSVG(v, q.setup)}</div>
+          <div class="plan-tools">
+            <span>도면은 실제 배치를 도식화한 것입니다 · 세팅을 바꾸면 좌석·테이블 배치가 함께 바뀝니다.</span>
+            <div class="inline" style="gap:6px">
+              <button class="icon-btn" id="planZoom">⤢ 확대 보기</button>
+              <button class="icon-btn" id="planPrint">🖨 도면 인쇄</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>세팅별 수용인원</h3><div class="sub">세팅을 누르면 위 도면이 바뀝니다</div></div><span class="badge b-blue">6가지 세팅</span></div>
+          <div class="table-wrap"><table class="matrix" id="capMatrix">
+            <thead><tr><th>세팅 형태</th><th>수용인원</th><th>무대·스크린</th><th>적합 행사</th></tr></thead>
+            <tbody>
+              ${SETUPS.map(s => {
+                const c = v.cap[s.key] || 0;
+                const fit = {theater:'키노트·개회식', classroom:'교육·연수', banquet:'갈라디너·시상', reception:'네트워킹·전시', ushape:'패널토론·회의', booth:'전시·부스 운영'}[s.key];
+                return `<tr data-setup="${s.key}" class="${s.key === q.setup ? 'hi' : ''}" style="cursor:pointer">
+                  <td>${s.icon} ${s.label}</td><td class="mono"><b>${num(c)}</b>명</td><td>${c ? '포함' : '—'}</td><td class="muted">${c ? fit : '미지원'}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>제공사항 · 장비 단가</h3><div class="sub">견적 계산기에 그대로 반영됩니다</div></div></div>
+          <div class="card-pad">
+            <div class="amen" style="margin-bottom:14px">
+              ${AMEN.map(a => { const on = v.amenities.includes(a.key); return `<div class="item ${on ? '' : 'off'}"><span class="tick">${on ? '✓' : '·'}</span>${a.label}</div>`; }).join('')}
+            </div>
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th>장비</th><th>내용</th><th class="num">단가</th></tr></thead>
+              <tbody>${EQUIP.filter(e => v.equip[e.key]).map(e => `<tr><td><b>${e.label}</b></td><td class="muted">${e.desc}</td><td class="num mono">${won(v.equip[e.key])}</td></tr>`).join('')}
+              ${CATER.filter(c => v.catering[c.key]).map(c => `<tr><td><b>${c.label}</b></td><td class="muted">1인 기준</td><td class="num mono">${won(v.catering[c.key])}</td></tr>`).join('')}
+              ${v.parking.unit ? `<tr><td><b>주차</b></td><td class="muted">1대·1일</td><td class="num mono">${won(v.parking.unit)}</td></tr>` : ''}
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>취소 · 환불 규정 / 이용 안내</h3></div>
+          <div class="card-pad grid" style="gap:12px">
+            <div class="rulebox"><b>취소·환불</b><br>${esc(v.cancel)}<br><span class="tiny muted">에스크로 예치금은 규정에 따라 환불되며, 행사 3일 전부터는 플랫폼 중재가 필요합니다.</span></div>
+            <div class="grid g2" style="gap:10px">
+              <div class="rulebox"><b>위치·교통</b><br>${esc(v.addr)}<br><span class="tiny muted">${v.parking.capacity ? `주차 ${v.parking.capacity}대 · ${won(v.parking.unit)}/대` : '전용 주차 없음'}</span></div>
+              <div class="rulebox"><b>정산 안내</b><br>행사 종료 D+3 정산 확정 · D+7 베뉴 입금<br><span class="tiny muted">베뉴 수수료 ${pct(hostRate(v))} 차감 후 지급</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quote">
+        <div class="card">
+          <div class="card-head"><div><h3>실시간 자동견적</h3><div class="sub">수수료 ${pct(state.fees.client)} · 베뉴 ${pct(hostRate(v))} 반영</div></div><span class="badge b-green">LIVE</span></div>
+          <div class="card-pad" style="display:flex;flex-direction:column;gap:13px">
+            <div class="grid g2" style="gap:9px">
+              <div class="field"><label for="qDate">행사 날짜</label><input class="input" type="date" id="qDate" value="${q.date}"></div>
+              <div class="field"><label for="qSetup">세팅 형태</label><select class="input" id="qSetup">
+                ${SETUPS.filter(s => (v.cap[s.key] || 0) > 0).map(s => `<option value="${s.key}" ${s.key === q.setup ? 'selected' : ''}>${s.label} (${num(v.cap[s.key])}명)</option>`).join('')}
+              </select></div>
+              <div class="field"><label for="qMode">이용 형태</label><select class="input" id="qMode">
+                <option value="full" ${q.rentMode === 'full' ? 'selected' : ''}>종일 (09:00–18:00)</option>
+                <option value="half" ${q.rentMode === 'half' ? 'selected' : ''}>반일 (4시간)</option>
+                <option value="hour" ${q.rentMode === 'hour' ? 'selected' : ''}>시간당</option>
+              </select></div>
+              <div class="field"><label for="qDur">${q.rentMode === 'hour' ? '이용 시간' : '이용 일수'}</label>
+                <div class="inline" style="gap:5px;flex-wrap:nowrap">
+                  <button class="btn btn-sm" style="padding:7px 9px" data-step="dur" data-d="-1" aria-label="줄이기">−</button>
+                  <input class="input mono" id="qDur" type="number" min="1" max="30" value="${q.rentMode === 'hour' ? q.hours : q.days}" style="width:52px;flex:none;text-align:center;padding:7px 2px">
+                  <span class="small muted" style="white-space:nowrap">${q.rentMode === 'hour' ? '시간' : '일'}</span>
+                  <button class="btn btn-sm" style="padding:7px 9px" data-step="dur" data-d="1" aria-label="늘리기">+</button>
+                </div></div>
+              <div class="field" style="grid-column:1/-1"><label for="qPpl">예상 인원 <span class="muted" style="font-weight:500">(최대 ${num(v.cap[q.setup])}명)</span></label>
+                <input class="input mono" id="qPpl" type="number" min="1" value="${q.ppl}">
+              </div>
+            </div>
+            <details id="eqDetails" ${q.equipOpen ? 'open' : ''} style="border:1px solid var(--line);border-radius:10px;padding:0 10px 8px">
+              <summary style="cursor:pointer;padding:9px 0;list-style:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800"><span>장비 옵션 <span class="muted" style="font-weight:600">· 추가 선택</span></span><span class="muted" style="font-size:12px;font-weight:700;white-space:nowrap;flex:none">${Object.values(q.equip).filter(n => n > 0).length}종 선택${Object.values(q.equip).some(n => n > 0) ? " · " + won(c0.equipTotal) : ""} ▾</span></div></summary>
+              <div class="checks" style="grid-template-columns:1fr">${equipRows}</div>
+            </details>
+            <div class="field"><label for="qCatering">케이터링</label><select class="input" id="qCatering">
+              <option value="none" ${q.catering === 'none' ? 'selected' : ''}>사용 안 함</option>
+              ${CATER.filter(c => v.catering[c.key]).map(c => `<option value="${c.key}" ${q.catering === c.key ? 'selected' : ''}>${c.label} · 1인 ${won(v.catering[c.key])}</option>`).join('')}
+            </select></div>
+            <div class="field"><label for="qParking">주차 대수 <span class="muted" style="font-weight:500">(${v.parking.unit ? won(v.parking.unit) + '/대' : '주차 불가'})</span></label>
+              <input class="input mono" id="qParking" type="number" min="0" max="${v.parking.capacity || 0}" value="${q.parking}" ${v.parking.unit ? '' : 'disabled'}></div>
+
+            <div id="qSummary"></div>
+
+            <div class="inline" style="gap:8px">
+              <button class="btn" id="quoteDoc" ${pending ? 'disabled' : ''}>📄 견적서 보기</button>
+              <button class="btn btn-primary" id="reqBook" ${pending ? 'disabled' : ''}>예약 요청</button>
+            </div>
+            ${pending ? `<div class="rulebox small" style="background:#FBF6E6;border-color:#EFE1B9">관리자 검수 중인 베뉴입니다. <b>도면·사업자등록 확인 후 승인</b>되면 예약 요청을 보낼 수 있습니다.</div>` : ''}
+            <div class="tiny muted" style="text-align:center">결제 전 견적이며, 확정 견적은 베뉴 확인 후 발송됩니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  $('#backBtn').addEventListener('click', backToList);
+  $('#shareBtn').addEventListener('click', () => toast('베뉴 링크가 복사되었습니다 (데모)'));
+  $('#matBtn').addEventListener('click', () => { openPlanModal(v, q.setup); });
+  $('#planZoom').addEventListener('click', () => openPlanModal(v, q.setup));
+  $('#planPrint').addEventListener('click', () => {
+    $('#printArea').innerHTML = `<div style="padding:10px">${planSVG(v, q.setup)}</div>`;
+    window.print();
+  });
+  $$('#planTabs .plan-tab').forEach(b => b.addEventListener('click', () => switchSetup(b.dataset.setup)));
+  $$('#capMatrix tbody tr').forEach(tr => tr.addEventListener('click', () => switchSetup(tr.dataset.setup)));
+  $('#qSetup').addEventListener('change', e => switchSetup(e.target.value));
+  $('#qMode').addEventListener('change', e => { state.q.rentMode = e.target.value; renderDetail(); });
+  $('#qDur').addEventListener('input', e => {
+    const val = clamp(parseInt(e.target.value || '1', 10), 1, 30);
+    if (state.q.rentMode === 'hour') state.q.hours = val; else state.q.days = val;
+    renderQuoteSummary();
+  });
+  $('#qPpl').addEventListener('input', e => {
+    state.q.ppl = clamp(parseInt(e.target.value || '0', 10), 0, 5000);
+    renderQuoteSummary();
+  });
+  $('#qCatering').addEventListener('change', e => { state.q.catering = e.target.value; renderQuoteSummary(); });
+  $('#qParking').addEventListener('input', e => { state.q.parking = clamp(parseInt(e.target.value || '0', 10), 0, v.parking.capacity || 0); renderQuoteSummary(); });
+  $('#qDate').addEventListener('change', e => { state.q.date = e.target.value; $('#fDate').value = e.target.value; renderQuoteSummary(); });
+  const eqd = $('#eqDetails');
+  if (eqd) eqd.addEventListener('toggle', () => { state.q.equipOpen = eqd.open; });
+  $$('#venueDetail [data-step="dur"]').forEach(b => b.addEventListener('click', () => {
+    const d = parseInt(b.dataset.d, 10);
+    if (state.q.rentMode === 'hour') state.q.hours = clamp(state.q.hours + d, 1, 30);
+    else state.q.days = clamp(state.q.days + d, 1, 30);
+    renderDetail();
+  }));
+  $('#quoteDoc').addEventListener('click', () => openQuoteDoc());
+  $('#reqBook').addEventListener('click', requestBooking);
+  renderQuoteSummary();
+}
+/* one-time delegated handlers for the venue detail panel */
+$('#venueDetail').addEventListener('click', e => {
+  const qtyBtn = e.target.closest('[data-qty]');
+  if (qtyBtn){
+    e.stopPropagation();
+    const k = qtyBtn.dataset.qty, d = parseInt(qtyBtn.dataset.d, 10);
+    state.q.equip[k] = clamp((state.q.equip[k] || 0) + d, 0, 9);
+    renderDetail();
+    return;
+  }
+  const eqBox = e.target.closest('[data-eq]');
+  if (eqBox && !e.target.closest('[data-stop]')){
+    const k = eqBox.dataset.eq;
+    state.q.equip[k] = (state.q.equip[k] || 0) > 0 ? 0 : 1;
+    renderDetail();
+  }
+});
+function switchSetup(key){
+  const v = getVenue(state.q.venueId);
+  if (!(v.cap[key] > 0)) return;
+  state.q.setup = key;
+  state.q.ppl = Math.min(state.q.ppl || 1, v.cap[key]);
+  $$('#planTabs .plan-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.setup === key)));
+  $('#planStage').innerHTML = planSVG(v, key);
+  $$('#capMatrix tbody tr').forEach(tr => tr.classList.toggle('hi', tr.dataset.setup === key));
+  if ($('#qSetup')) $('#qSetup').value = key;
+  if ($('#qPpl')) { $('#qPpl').value = state.q.ppl; $('#qPpl').closest('.field').querySelector('.muted').textContent = `(최대 ${num(v.cap[key])}명)`; }
+  renderQuoteSummary();
+}
+function renderQuoteSummary(){
+  const v = getVenue(state.q.venueId);
+  if (!v) return;
+  const c = calcQuote(v, state.q);
+  const rows = [];
+  rows.push({ l: rentLabel(state.q), a: c.rent });
+  c.equipLines.forEach(e => rows.push({ l: e.label, a: e.amt }));
+  if (c.catAmt) rows.push({ l: `${CATER.find(x => x.key === state.q.catering).label} ${num(state.q.ppl)}인 × ${won(c.catUnit)}`, a: c.catAmt });
+  if (c.parkAmt) rows.push({ l: `주차 ${state.q.parking}대 × ${won(c.parkUnit)}`, a: c.parkAmt });
+
+  $('#qSummary').innerHTML = `
+    ${c.over ? `<div class="rulebox small" style="background:#FDF0F0;border-color:#F2CFCF;color:#A33"><b>수용인원 초과</b> — ${SETUPS.find(s => s.key === state.q.setup).label} 최대 ${num(c.cap)}명입니다. 인원을 줄이거나 다른 세팅을 선택하세요.</div>` : ''}
+    <div class="q-lines">${rows.map(r => `<div class="q-line"><span class="l">${esc(r.l)}</span><span class="a mono">${won(r.a)}</span></div>`).join('')}</div>
+    <div class="q-sub" style="margin-top:10px"><span>공급가액 소계</span><b class="mono">${won(c.supply)}</b></div>
+    <div class="q-sub"><span>의뢰자 이용 수수료 ${pct(c.cRate)}</span><b class="mono">${won(c.clientFee)}</b></div>
+    <div class="q-sub"><span>부가세 10%</span><b class="mono">${won(c.vat)}</b></div>
+    <div class="q-total"><div><div class="lab">총 예상 결제액 (VAT 포함)</div><div class="tiny" style="color:#8FB0C4">${dstr(state.q.date)} · ${num(state.q.ppl)}명 · ${SETUPS.find(s => s.key === state.q.setup).label}</div></div><b class="mono">${won(c.total)}</b></div>
+    <div class="q-sub" style="border-top-style:solid;margin-top:2px"><span class="tiny muted">베뉴 정산 예정액 (수수료 ${pct(c.hRate)} 차감)</span><b class="mono small">${won(c.hostPayout)}</b></div>`;
+  $('#qSummary').dataset.supply = c.supply;
+  const btn = $('#reqBook');
+  if (btn && v.status === 'approved') btn.disabled = c.over || state.q.ppl < 1;
+}
+function openPlanModal(v, setup){
+  openModal(`${v.name} — 도면 뷰어`, `
+    <div class="plan-card" style="background:var(--navy-900)">
+      <div class="plan-tabs" id="mPlanTabs">
+        ${SETUPS.filter(s => (v.cap[s.key] || 0) > 0).map(s => `<button class="plan-tab" aria-selected="${s.key === setup}" data-msetup="${s.key}">${s.icon} ${s.label} ${num(v.cap[s.key])}</button>`).join('')}
+      </div>
+      <div class="plan-stage" id="mPlanStage">${planSVG(v, setup)}</div>
+      <div class="plan-tools"><span>${esc(v.name)} · ${esc(v.region)}</span><span>축척 1:200 · 도식 배치도</span></div>
+    </div>
+    <div class="table-wrap" style="margin-top:14px"><table class="matrix">
+      <thead><tr><th>세팅</th>${SETUPS.filter(s => (v.cap[s.key] || 0) > 0).map(s => `<th>${s.label}</th>`).join('')}</tr></thead>
+      <tbody><tr><td><b>수용인원</b></td>${SETUPS.filter(s => (v.cap[s.key] || 0) > 0).map(s => `<td class="mono"><b>${num(v.cap[s.key])}</b></td>`).join('')}</tr></tbody>
+    </table></div>`);
+  $$('#mPlanTabs .plan-tab').forEach(b => b.addEventListener('click', () => {
+    $$('#mPlanTabs .plan-tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    $('#mPlanStage').innerHTML = planSVG(v, b.dataset.msetup);
+  }));
+}
+function quoteHTML(v, c, q){
+  const rows = [];
+  rows.push({ l: rentLabel(q), d: `${v.name}`, a: c.rent });
+  c.equipLines.forEach(e => rows.push({ l: e.label, d: '장비 대여', a: e.amt }));
+  if (c.catAmt) rows.push({ l: `${CATER.find(x => x.key === q.catering).label}`, d: `${num(q.ppl)}인 × ${won(c.catUnit)}`, a: c.catAmt });
+  if (c.parkAmt) rows.push({ l: '주차', d: `${q.parking}대 × ${won(c.parkUnit)}`, a: c.parkAmt });
+  const no = 'QT-2611-' + String(800 + Math.floor(Math.random() * 90));
+  return `<div class="doc">
+    <div class="dhead">
+      <div>
+        <h2>견 적 서</h2>
+        <div class="small" style="margin-top:4px;color:#555">Quotation · ${no}</div>
+      </div>
+      <div style="text-align:right">
+        <b>VENUE MICE</b><br><span class="small" style="color:#555">MICE 베뉴 마켓플레이스 · 박효정<br>서울 강남구 테헤란로 152, 8층<br>사업자 123-45-67890<br>발행일 2026. 11. 28. · 유효기간 7일</span>
+      </div>
+    </div>
+    <table style="margin-bottom:12px">
+      <tr><th style="width:88px">행사명</th><td>${esc(v.name)} 행사</td><th style="width:80px">행사일</th><td>${dstr(q.date)}${q.rentMode !== 'hour' && q.days > 1 ? ` 외 ${q.days - 1}일` : ''}</td></tr>
+      <tr><th>의뢰처</th><td>박효정 / 아라평생교육원</td><th>예상 인원</th><td>${num(q.ppl)}명 · ${SETUPS.find(s => s.key === q.setup).label}</td></tr>
+      <tr><th>베뉴</th><td>${esc(v.name)}</td><th>이용 형태</th><td>${q.rentMode === 'hour' ? `시간당 ${q.hours}시간` : (q.rentMode === 'half' ? '반일' : '종일') + ` × ${q.days}일`}</td></tr>
+    </table>
+    <table>
+      <thead><tr><th style="width:34px">No</th><th>품목</th><th>내용</th><th style="width:132px;text-align:right">금액(원)</th></tr></thead>
+      <tbody>
+        ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.l)}</td><td style="color:#555">${esc(r.d)}</td><td style="text-align:right">${num(r.a)}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="3" style="text-align:right">공급가액 소계</td><td style="text-align:right">${num(c.supply)}</td></tr>
+        <tr><td colspan="3" style="text-align:right">의뢰자 이용 수수료 (${pct(c.cRate)})</td><td style="text-align:right">${num(c.clientFee)}</td></tr>
+        <tr><td colspan="3" style="text-align:right">부가세 (10%)</td><td style="text-align:right">${num(c.vat)}</td></tr>
+        <tr class="grand"><td colspan="3" style="text-align:right">총 예상 결제액</td><td style="text-align:right">${won(c.total)}</td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px">
+      <div class="note" style="border:0;margin:0;padding:0;max-width:70%">
+        · 본 견적은 ${dstr(q.date)} 기준 예상 금액이며, 베뉴 최종 확인 후 확정됩니다.<br>
+        · 유효기간: 발행일로부터 7일 · 결제는 에스크로로 예치되고 행사 종료 후 베뉴에 정산됩니다.<br>
+        · 취소·환불: ${esc(v.cancel)}<br>
+        · 베뉴 수수료 ${pct(c.hRate)}는 공급가액에서 차감되어 베뉴에 정산됩니다(의뢰자 부담 없음).
+      </div>
+      <div class="stamp">VENUE MICE<br><span style="font-size:10px">${dstr('2026-11-28')}</span></div>
+    </div>
+  </div>`;
+}
+function openQuoteDoc(){
+  const v = getVenue(state.q.venueId);
+  const c = calcQuote(v, state.q);
+  openModal('견적서 미리보기', quoteHTML(v, c, state.q) + `
+    <div class="inline" style="margin-top:16px;gap:8px;justify-content:flex-end">
+      <button class="btn" id="docPrint">🖨 인쇄 / PDF 저장</button>
+      <button class="btn btn-primary" id="docBook">이 견적으로 예약 요청</button>
+    </div>`);
+  $('#docPrint').addEventListener('click', () => {
+    $('#printArea').innerHTML = quoteHTML(v, c, state.q);
+    window.print();
+  });
+  $('#docBook').addEventListener('click', () => { closeModal(); requestBooking(); });
+}
+function requestBooking(){
+  const v = getVenue(state.q.venueId);
+  const c = calcQuote(v, state.q);
+  if (v.status !== 'approved') { toast('검수 승인 후 예약할 수 있습니다.'); return; }
+  if (c.over) { toast('수용인원을 초과했습니다.'); return; }
+  const id = 'BK-2611-' + String(++bkSeq).padStart(4, '0');
+  const b = mkBooking({ id, venueId:v.id, client:'박효정 / 아라평생교육원', eventDate:state.q.date,
+    days:state.q.days, ppl:state.q.ppl, setup:state.q.setup, supply:c.supply,
+    hostPct:hostRate(v), clientPct:c.cRate, status:'requested', createdAt:'2026-11-28' });
+  BOOKINGS.unshift(b);
+  renderClient(); renderHost(); renderAdmin();
+  openModal('예약 요청이 접수되었습니다', `
+    <div class="inline" style="gap:10px;margin-bottom:14px"><span class="badge b-gold">예약 요청</span><b class="mono">${id}</b><span class="muted">${esc(v.name)}</span></div>
+    ${statusStepper('requested')}
+    <div class="grid g2" style="margin-top:18px;gap:12px">
+      <div class="rulebox"><b>행사 정보</b><br>${dstr(state.q.date)} · ${num(state.q.ppl)}명 · ${SETUPS.find(s => s.key === state.q.setup).label}<br>${esc(v.name)}</div>
+      <div class="rulebox"><b>결제 예정</b><br>총 ${won(b.total)} (공급가액 ${won(b.supply)} + 수수료 ${won(b.clientFee)} + VAT ${won(b.vat)})<br><span class="tiny muted">베뉴 수락 후 에스크로 결제 링크가 발송됩니다.</span></div>
+    </div>
+    <div class="rulebox" style="margin-top:12px"><b>다음 단계</b><br>① 베뉴가 24시간 내 수락/조정안 제시 → ② 계약 확정 및 에스크로 결제 → ③ 행사 종료 후 D+3 정산 확정</div>
+    <div class="inline" style="margin-top:16px;justify-content:flex-end;gap:8px">
+      <button class="btn" id="toHost">베뉴 소유자 화면에서 보기</button>
+      <button class="btn btn-primary" id="okClose">확인</button>
+    </div>`, { after:() => {
+      $('#okClose').addEventListener('click', closeModal);
+      $('#toHost').addEventListener('click', () => { closeModal(); state.hostTab = 'booking'; renderHost(); goto('host'); });
+    }});
+}
+
+/* ============================================================
+   HOST — registration, management, reservations, settlement
+   ============================================================ */
+const HOST_NAME = '박효정';
+const myVenues = () => VENUES.filter(v => v.owner === HOST_NAME);
+function addDays(iso, n){
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function renderHost(){
+  const mine = myVenues();
+  const myIds = mine.map(v => v.id);
+  const myBks = BOOKINGS.filter(b => myIds.includes(b.venueId));
+  const reqs = myBks.filter(b => b.status === 'requested');
+  const settleWait = myBks.filter(b => b.status === 'done').reduce((s, b) => s + b.hostPayout, 0);
+  const settled = myBks.filter(b => b.status === 'settled').reduce((s, b) => s + b.hostPayout, 0);
+  const upcoming = myBks.filter(b => ['accepted','escrow'].includes(b.status)).reduce((s, b) => s + b.hostPayout, 0);
+  $('#reqCount').textContent = reqs.length;
+  $('#reqCount').style.display = reqs.length ? '' : 'none';
+
+  $('#hostKpis').innerHTML = `
+    <div class="kpi"><div class="lab">등록 베뉴</div><b>${num(mine.length)}<span style="font-size:14px;color:var(--muted)">개</span></b><div class="d">승인 ${mine.filter(v => v.status === 'approved').length} · 검수 대기 ${mine.filter(v => v.status === 'pending').length}</div></div>
+    <div class="kpi"><div class="lab">신규 예약 요청</div><b>${num(reqs.length)}<span style="font-size:14px;color:var(--muted)">건</span></b><div class="d ${reqs.length ? 'up' : ''}">${reqs.length ? '24시간 내 응답 권장' : '대기 중인 요청 없음'}</div></div>
+    <div class="kpi"><div class="lab">정산 예정 · 진행</div><b>${wonB(settleWait + upcoming)}</b><div class="d">행사 종료 후 D+3 확정</div></div>
+    <div class="kpi navy"><div class="lab">누적 정산 완료</div><b>${wonB(settled)}</b><div class="d">수수료 차감 후 입금액</div></div>`;
+
+  $$('#hostTabs .subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.htab === state.hostTab)));
+  ['venue','register','booking','settle'].forEach(k => {
+    $('#hostPane-' + k).classList.toggle('hidden', k !== state.hostTab);
+  });
+  renderHostVenues();
+  renderHostBookings();
+  renderHostSettle();
+  if (!$('#hostPane-register').dataset.ready) renderRegisterForm();
+}
+$$('#hostTabs .subtab').forEach(b => b.addEventListener('click', () => { state.hostTab = b.dataset.htab; renderHost(); }));
+$('#goRegister').addEventListener('click', () => { state.hostTab = 'register'; renderHost(); });
+
+function renderHostVenues(){
+  const mine = myVenues();
+  $('#hostPane-venue').innerHTML = `
+    <div class="card">
+      <div class="card-head"><div><h3>내 베뉴</h3><div class="sub">도면·수용인원·단가표를 관리합니다</div></div>
+        <div class="inline"><span class="badge b-green">승인 ${mine.filter(v => v.status === 'approved').length}</span><span class="badge b-gold">검수 대기 ${mine.filter(v => v.status === 'pending').length}</span></div>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>베뉴</th><th>유형 · 지역</th><th class="num">최대 수용</th><th class="num">종일 대관료</th><th class="num">예약</th><th>상태</th><th>도면</th><th></th></tr></thead>
+        <tbody>
+        ${mine.map(v => {
+          const st = VSTATUS[v.status] || VSTATUS.pending;
+          const bkc = BOOKINGS.filter(b => b.venueId === v.id).length;
+          return `<tr>
+            <td><div style="display:flex;gap:9px;align-items:center">
+              <div style="width:44px;height:32px;border-radius:6px;overflow:hidden;flex:none;background:#0B2233">${sceneSVG(v)}</div>
+              <div><b>${esc(v.name)}</b><div class="tiny muted">${esc(v.addr)}</div></div></div></td>
+            <td>${v.type}<div class="tiny muted">${v.region}</div></td>
+            <td class="num mono">${num(maxCap(v))}명</td>
+            <td class="num mono">${wonB(v.price.fullDay)}</td>
+            <td class="num mono">${bkc}건</td>
+            <td><span class="badge ${st.badge}">${st.label}</span></td>
+            <td>${v.docs && v.docs.plan ? '<span class="badge b-green">등록됨</span>' : '<span class="badge b-red">없음</span>'}</td>
+            <td><div class="inline" style="gap:4px">
+              <button class="btn btn-xs" data-preview="${v.id}">미리보기</button>
+              <button class="btn btn-xs" data-toggle="${v.id}">${v.status === 'paused' ? '재개' : '운영 중지'}</button>
+            </div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table></div>
+      <div class="tbl-note">운영을 중지한 베뉴는 의뢰자 검색 목록에서 숨겨집니다. 도면·단가 수정은 베뉴별 '미리보기'에서 확인 후 요청할 수 있습니다.</div>
+    </div>`;
+
+  $$('#hostPane-venue [data-preview]').forEach(b => b.addEventListener('click', () => {
+    openVenue(b.dataset.preview); goto('client');
+  }));
+  $$('#hostPane-venue [data-toggle]').forEach(b => b.addEventListener('click', () => {
+    const v = getVenue(b.dataset.toggle);
+    v.status = v.status === 'paused' ? 'approved' : 'paused';
+    toast(v.status === 'paused' ? '베뉴 운영을 중지했습니다. 검색 목록에서 숨겨집니다.' : '베뉴 운영을 재개했습니다.');
+    renderHost(); renderClient(); renderAdmin();
+  }));
+}
+
+/* ---------------- registration form ---------------- */
+let regFile = null;
+function renderRegisterForm(){
+  const pane = $('#hostPane-register');
+  pane.dataset.ready = '1';
+  pane.innerHTML = `
+  <form id="venueForm" autocomplete="off">
+    <div class="fgroup">
+      <div class="gh"><span class="n">1</span>기본 정보</div>
+      <div class="form-grid">
+        <div class="field span2"><label for="regName">베뉴명 *</label><input class="input" id="regName" placeholder="예: 성수 루프탑 하우스" required></div>
+        <div class="field"><label for="regType">베뉴 유형 *</label><select class="input" id="regType">
+          <option>호텔 연회장</option><option>컨벤션센터</option><option>유니크베뉴</option><option>세미나실</option><option>전시장</option><option>야외·정원</option>
+        </select></div>
+        <div class="field"><label for="regRegion">지역(구) *</label><select class="input" id="regRegion">
+          <option>강남</option><option>영등포</option><option>성동</option><option>종로</option><option>용산</option><option>마포</option><option>송파</option><option>중구</option><option>기타</option>
+        </select></div>
+        <div class="field span2"><label for="regAddr">주소</label><input class="input" id="regAddr" placeholder="서울 ○○구 ○○로 00, 0층"></div>
+        <div class="field"><label for="regArea">면적 (㎡) *</label><input class="input mono" id="regArea" type="number" min="10" value="240"></div>
+        <div class="field"><label for="regCeil">층고 (m)</label><input class="input mono" id="regCeil" type="number" min="2" step="0.1" value="4.5"></div>
+        <div class="field"><label for="regGrade">희망 등급</label><select class="input" id="regGrade">
+          <option value="standard">스탠다드 (수수료 ${state.fees.grade.standard}%)</option>
+          <option value="premium">프리미엄 (${state.fees.grade.premium}%)</option>
+          <option value="partner">파트너 (${state.fees.grade.partner}%)</option>
+        </select></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh"><span class="n">2</span>도면 업로드 · 세팅별 수용인원</div>
+      <div class="grid g2" style="gap:14px;align-items:start">
+        <div>
+          <label class="drop" id="dropZone" for="regPlanFile">
+            <div class="big">🗺️</div>
+            <b>도면 파일을 끌어오거나 클릭해서 업로드</b>
+            <div class="small muted">PNG · JPG · PDF · DWG (최대 20MB)</div>
+            <div class="tiny muted" style="margin-top:6px">도면이 없으면 세팅별 자동 배치도로 대체됩니다</div>
+            <input type="file" id="regPlanFile" accept="image/*,.pdf,.dwg" style="display:none">
+          </label>
+          <div class="file-preview" id="filePreview">
+            <img id="fileImg" alt="도면 미리보기">
+            <div class="file-meta"><span id="fileName">-</span><span class="badge b-green">업로드 준비</span></div>
+          </div>
+          <label class="check" style="margin-top:10px"><input type="checkbox" id="regPlanAll" checked>
+            <div><div class="nm">세팅별 배치도 6종 포함</div><div class="pr">극장식·강의식·연회식·리셉션·U자형·전시</div></div></label>
+        </div>
+        <div>
+          <div class="price-grid">
+            ${SETUPS.map(s => `<div class="field"><label>${s.icon} ${s.label}${s.key === 'booth' ? ' (부스 수)' : ' (명)'}</label><input class="input mono" type="number" min="0" value="${s.key === 'booth' ? 20 : 80}" data-cap="${s.key}"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh"><span class="n">3</span>제공사항 · 설비</div>
+      <div class="checks">
+        ${AMEN.map(a => `<label class="check"><input type="checkbox" data-amen="${a.key}" ${['wifi','parking','elevator','hvac','catering','sound','waiting'].includes(a.key) ? 'checked' : ''}><div class="nm">${a.label}</div></label>`).join('')}
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh"><span class="n">4</span>단가표 <span class="badge b-gray" style="margin-left:4px">원 단위 · 부가세 별도</span></div>
+      <div class="price-grid" style="margin-bottom:12px">
+        <div class="field"><label>종일 대관료 (09–18)</label><input class="input mono" type="number" id="regFull" value="3500000" step="1000"></div>
+        <div class="field"><label>반일 대관료 (4시간)</label><input class="input mono" type="number" id="regHalf" value="2100000" step="1000"></div>
+        <div class="field"><label>시간당 대관료</label><input class="input mono" type="number" id="regHour" value="500000" step="1000"></div>
+      </div>
+      <div class="price-grid" style="margin-bottom:12px">
+        ${EQUIP.map(e => `<div class="field"><label>${e.label} <span class="muted" style="font-weight:500">${e.desc}</span></label><input class="input mono" type="number" data-equip="${e.key}" value="${e.key === 'sound' ? 600000 : e.key === 'light' ? 500000 : e.key === 'led' ? 800000 : e.key === 'booth' ? 0 : e.key === 'stage' ? 350000 : 70000}"></div>`).join('')}
+      </div>
+      <div class="price-grid">
+        ${CATER.map(c => `<div class="field"><label>${c.label} (1인)</label><input class="input mono" type="number" data-cater="${c.key}" value="${c.key === 'buffet' ? 60000 : c.key === 'lunchbox' ? 22000 : 14000}"></div>`).join('')}
+        <div class="field"><label>주차 (1대·1일)</label><input class="input mono" type="number" id="regParking" value="3000"></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh"><span class="n">5</span>취소·환불 규정</div>
+      <div class="field"><textarea class="input" id="regCancel" rows="3">행사 14일 전까지 100% 환불 · 7일 전 50% · 7일 이내 환불 불가</textarea>
+        <div class="hint">플랫폼 표준안을 기본값으로 넣었습니다. 필요 시 수정하세요.</div></div>
+    </div>
+
+    <div class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="small muted">등록 후 <b>관리자 검수(도면·사업자등록 확인)</b>를 거쳐 의뢰자에게 노출됩니다. 검수 중에도 목록에는 '검수 대기'로 표시됩니다.</div>
+      <div class="inline"><button type="button" class="btn" id="regCancelBtn">취소</button><button type="submit" class="btn btn-primary">베뉴 등록 신청</button></div>
+    </div>
+  </form>`;
+
+  const fileInput = $('#regPlanFile');
+  fileInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    regFile = f;
+    $('#fileName').textContent = f.name + ' · ' + (f.size / 1024).toFixed(0) + 'KB';
+    const prev = $('#filePreview');
+    prev.classList.add('show');
+    if (f.type.startsWith('image/')){
+      const r = new FileReader();
+      r.onload = ev => { $('#fileImg').src = ev.target.result; $('#fileImg').style.display = 'block'; };
+      r.readAsDataURL(f);
+    } else {
+      $('#fileImg').removeAttribute('src');
+      $('#fileImg').style.display = 'none';
+    }
+    toast('도면 파일이 첨부되었습니다. (데모 — 서버 업로드 없음)');
+  });
+  const dz = $('#dropZone');
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('hot'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('hot'); }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { const dt = new DataTransfer(); dt.items.add(f); fileInput.files = dt.files; fileInput.dispatchEvent(new Event('change')); }
+  });
+  $('#regCancelBtn').addEventListener('click', () => { state.hostTab = 'venue'; renderHost(); });
+  $('#venueForm').addEventListener('submit', submitVenue);
+}
+
+function submitVenue(e){
+  e.preventDefault();
+  const name = $('#regName').value.trim();
+  const area = parseInt($('#regArea').value || '0', 10);
+  if (!name) { toast('베뉴명을 입력해 주세요.'); $('#regName').focus(); return; }
+  if (!area) { toast('면적을 입력해 주세요.'); $('#regArea').focus(); return; }
+  const cap = {};
+  let capSum = 0;
+  $$('#venueForm [data-cap]').forEach(i => { const n = Math.max(0, parseInt(i.value || '0', 10)); cap[i.dataset.cap] = n; capSum += n; });
+  if (!capSum) { toast('세팅별 수용인원을 한 개 이상 입력해 주세요.'); return; }
+  const price = { fullDay: +$('#regFull').value || 0, halfDay: +$('#regHalf').value || 0, hourly: +$('#regHour').value || 0 };
+  if (!price.fullDay) { toast('종일 대관료를 입력해 주세요.'); $('#regFull').focus(); return; }
+  const equip = {}; $$('#venueForm [data-equip]').forEach(i => equip[i.dataset.equip] = +i.value || 0);
+  const catering = {}; $$('#venueForm [data-cater]').forEach(i => catering[i.dataset.cater] = +i.value || 0);
+  const amenities = $$('#venueForm [data-amen]').filter(i => i.checked).map(i => i.dataset.amen);
+  const id = 'v' + (VENUES.length + 1) + '-' + Date.now().toString().slice(-4);
+  const palette = [['#0B1B2B','#1A3B4D','#3BD2A8'],['#101826','#2A2F4A','#8FA7FF'],['#0C2020','#1C3E36','#8BE38F']][VENUES.length % 3];
+  const v = {
+    id, name, type:$('#regType').value, region:'서울 ' + $('#regRegion').value + '구', district:$('#regRegion').value,
+    addr:$('#regAddr').value || ('서울 ' + $('#regRegion').value + '구'), area, ceiling:parseFloat($('#regCeil').value) || 3,
+    cap, price, equip, catering, parking:{ unit:+$('#regParking').value || 0, capacity:30 },
+    grade:$('#regGrade').value, rating:0, reviews:0, status:'pending', owner:HOST_NAME,
+    tags:[$('#regType').value, capSum + '명 수용', '신규 등록'], pal:palette, scene:'loft',
+    amenities, cancel:$('#regCancel').value.trim() || '행사 14일 전까지 100% 환불 · 7일 전 50% · 7일 이내 환불 불가',
+    docs:{ biz:true, plan:!!regFile, insurance:false }, newVenue:true,
+    rejectNote:'사업자등록증 사본과 도면(세팅별 배치 포함)을 확인해 주세요.'
+  };
+  VENUES.push(v);
+  regFile = null;
+  state.hostTab = 'venue';
+  buildFilters();
+  renderHost(); renderClient(); renderAdmin();
+  toast('베뉴가 등록되었습니다. 관리자 검수 후 승인됩니다.');
+  openModal('베뉴 등록이 접수되었습니다', `
+    <div class="inline" style="gap:8px;margin-bottom:12px"><span class="badge b-gold">검수 대기</span><b>${esc(name)}</b></div>
+    <div class="grid g2" style="gap:12px">
+      <div class="rulebox"><b>의뢰자 목록</b><br>검색 결과에 <b>'검수 대기'</b> 배지로 즉시 노출됩니다.<br><span class="tiny muted">승인 전에는 예약 요청을 받을 수 없습니다.</span></div>
+      <div class="rulebox"><b>관리자 승인</b><br>도면 ${v.docs.plan ? '첨부 완료' : '미첨부'} · 사업자등록 확인 대기<br><span class="tiny muted">평균 검수 소요 1영업일</span></div>
+    </div>
+    <div class="inline" style="margin-top:16px;justify-content:flex-end;gap:8px">
+      <button class="btn" id="seeClient">의뢰자 목록에서 보기</button>
+      <button class="btn btn-primary" id="seeAdmin">관리자 승인 화면</button>
+    </div>`, { after:() => {
+      $('#seeClient').addEventListener('click', () => { closeModal(); state.q.venueId = id; openVenue(id); goto('client'); });
+      $('#seeAdmin').addEventListener('click', () => { closeModal(); goto('admin'); });
+    }});
+}
+
+/* ---------------- host reservations ---------------- */
+function renderHostBookings(){
+  const mine = myVenues().map(v => v.id);
+  const list = BOOKINGS.filter(b => mine.includes(b.venueId));
+  $('#hostPane-booking').innerHTML = list.length ? `
+    <div class="grid" style="gap:12px">
+    ${list.map(b => {
+      const v = getVenue(b.venueId);
+      const st = STATUS[b.status];
+      const nextBtn = b.status === 'requested' ? `<button class="btn btn-primary btn-sm" data-bk="${b.id}" data-act="accept">수락</button><button class="btn btn-danger btn-sm" data-bk="${b.id}" data-act="reject">거절</button>`
+        : b.status === 'accepted' ? `<button class="btn btn-sm" data-bk="${b.id}" data-act="escrow">에스크로 입금 확인 (데모)</button>`
+        : b.status === 'escrow' ? `<button class="btn btn-sm" data-bk="${b.id}" data-act="done">행사 종료 처리 (데모)</button>`
+        : b.status === 'done' ? `<span class="badge b-blue">D+3 정산 확정 대기</span>` : `<span class="badge b-green">정산 완료</span>`;
+      return `<div class="card">
+        <div class="card-head">
+          <div><div class="inline" style="gap:8px"><b class="mono">${b.id}</b><span class="badge ${st.badge}">${st.label}</span></div>
+            <div class="sub">${esc(b.client)} · ${dstr(b.eventDate)} · ${num(b.ppl)}명 · ${SETUPS.find(s => s.key === b.setup)?.label || ''}</div></div>
+          <div class="inline">${nextBtn}</div>
+        </div>
+        <div class="card-pad" style="padding:14px 20px">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">${esc(v.name)}</div>
+          ${statusStepper(b.status)}
+          <div class="grid g4" style="gap:10px;margin-top:14px">
+            <div><div class="tiny muted">공급가액</div><b class="mono">${won(b.supply)}</b></div>
+            <div><div class="tiny muted">베뉴 수수료 ${pct(b.hostPct)}</div><b class="mono" style="color:#B43434">−${won(b.hostFee)}</b></div>
+            <div><div class="tiny muted">정산 예정액</div><b class="mono" style="color:var(--emerald-d)">${won(b.hostPayout)}</b></div>
+            <div><div class="tiny muted">의뢰자 결제액</div><b class="mono">${won(b.total)}</b></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>` : `<div class="empty">아직 예약 요청이 없습니다. 베뉴를 등록하면 요청이 이곳에 표시됩니다.</div>`;
+
+  $$('#hostPane-booking [data-bk]').forEach(btn => btn.addEventListener('click', () => {
+    const b = BOOKINGS.find(x => x.id === btn.dataset.bk);
+    const act = btn.dataset.act;
+    if (act === 'accept') { b.status = 'accepted'; toast('예약을 수락했습니다. 의뢰자에게 계약·결제 링크가 발송됩니다.'); }
+    if (act === 'reject') { b.status = 'rejected'; toast('예약 요청을 거절했습니다.'); }
+    if (act === 'escrow') { b.status = 'escrow'; toast('에스크로 입금을 확인했습니다. 행사 종료 후 정산됩니다.'); }
+    if (act === 'done') { b.status = 'done'; toast('행사 종료 처리되었습니다. D+3 정산이 확정됩니다.'); }
+    renderHost(); renderAdmin(); renderClient();
+  }));
+}
+function renderHostSettle(){
+  const mine = myVenues().map(v => v.id);
+  const list = BOOKINGS.filter(b => mine.includes(b.venueId) && b.status !== 'rejected');
+  const rows = list.map(b => {
+    const v = getVenue(b.venueId);
+    const st = STATUS[b.status];
+    const due = addDays(b.eventDate, 7);
+    return `<tr>
+      <td class="mono">${b.id}</td>
+      <td>${esc(v.name)}</td>
+      <td>${dstr(b.eventDate)}</td>
+      <td class="num mono">${won(b.supply)}</td>
+      <td class="num mono">${won(b.hostFee)}</td>
+      <td class="num mono"><b>${won(b.hostPayout)}</b></td>
+      <td>${['done','settled'].includes(b.status) ? dstr(due) : '<span class="muted">행사 후 확정</span>'}</td>
+      <td><span class="badge ${st.badge}">${st.label}</span></td>
+    </tr>`;
+  }).join('');
+  $('#hostPane-settle').innerHTML = `
+    <div class="card">
+      <div class="card-head"><div><h3>정산 내역</h3><div class="sub">에스크로 예치 → 행사 종료 D+3 확정 → D+7 입금</div></div>
+        <span class="badge b-blue">베뉴 수수료 차감 후 지급</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>예약번호</th><th>베뉴</th><th>행사일</th><th class="num">공급가액</th><th class="num">수수료</th><th class="num">정산액</th><th>입금 예정</th><th>상태</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">정산 내역이 없습니다.</td></tr>'}</tbody>
+      </table></div>
+      <div class="tbl-note">세금계산서는 정산 확정 시 베뉴(공급자) → 플랫폼(공급받는자)으로 발행되며, 플랫폼은 의뢰자에게 이용 수수료분 세금계산서를 발행합니다.</div>
+    </div>`;
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+function renderAdmin(){
+  const live = BOOKINGS.filter(b => b.status !== 'rejected');
+  const gmv = live.reduce((s, b) => s + b.supply, 0);
+  const clientFees = live.reduce((s, b) => s + b.clientFee, 0);
+  const hostFees = live.reduce((s, b) => s + b.hostFee, 0);
+  const platform = clientFees + hostFees;
+  const escrow = live.filter(b => b.status === 'escrow').reduce((s, b) => s + b.total, 0);
+  const settleWait = live.filter(b => b.status === 'done').reduce((s, b) => s + b.hostPayout, 0);
+  const settled = live.filter(b => b.status === 'settled').reduce((s, b) => s + b.hostPayout, 0);
+  const pendingVenues = VENUES.filter(v => v.status === 'pending');
+  $('#apprCount').textContent = pendingVenues.length;
+  $('#apprCount').style.display = pendingVenues.length ? '' : 'none';
+
+  $('#adminKpis').innerHTML = `
+    <div class="kpi navy"><div class="lab">총 거래액 (GMV)</div><b>${wonB(gmv)}</b><div class="d">${live.length}건 · 반려 제외</div></div>
+    <div class="kpi"><div class="lab">플랫폼 순수수료 수익</div><b>${wonB(platform)}</b><div class="d up">의뢰자 ${wonB(clientFees)} + 베뉴 ${wonB(hostFees)}</div></div>
+    <div class="kpi"><div class="lab">에스크로 예치금</div><b>${wonB(escrow)}</b><div class="d">행사 전 보관 중 · 계좌 1개</div></div>
+    <div class="kpi"><div class="lab">정산 대기 / 완료</div><b>${wonB(settleWait)}</b><div class="d">완료 ${wonB(settled)} · 행사 종료 후 D+3</div></div>`;
+
+  $('#gradeBody').innerHTML = Object.keys(state.fees.grade).map(g => `
+    <tr><td><span class="badge ${g === 'partner' ? 'b-green' : g === 'premium' ? 'b-blue' : 'b-gray'}">${GRADE_LABEL[g]}</span></td>
+      <td class="muted">${g === 'partner' ? '컨벤션·대형 제휴' : g === 'premium' ? '5성 호텔·우수 베뉴' : '일반 등록 베뉴'} <span class="tiny">(${VENUES.filter(v => v.grade === g).length}개)</span></td>
+      <td class="num"><span class="ratebox" style="justify-content:flex-end"><input class="input mono" type="number" min="0" max="30" step="0.5" value="${state.fees.grade[g]}" data-grade="${g}" style="width:72px;text-align:right"><span class="small">%</span></span></td></tr>`).join('');
+  $$('#gradeBody [data-grade]').forEach(inp => inp.addEventListener('input', () => {
+    state.fees.grade[inp.dataset.grade] = clamp(parseFloat(inp.value || '0'), 0, 30);
+    afterFeeChange();
+  }));
+  $('#feeClient').value = state.fees.client; $('#feeClientRange').value = state.fees.client;
+  $('#feeHost').value = state.fees.host; $('#feeHostRange').value = state.fees.host;
+  $('#feeClientOut').textContent = pct(state.fees.client);
+  $('#feeHostOut').textContent = pct(state.fees.host);
+  $('#useGrade').checked = state.fees.useGrade;
+
+  $('#approvalList').innerHTML = pendingVenues.length ? pendingVenues.map(v => `
+    <div class="appr">
+      <div class="top"><div><h4>${esc(v.name)}</h4><div class="tiny muted">${v.type} · ${v.region} · 최대 ${num(maxCap(v))}명 · ${esc(v.owner)}</div></div>
+        <span class="badge b-gold">검수 대기</span></div>
+      <div class="chklist">
+        <span class="chkitem ${v.docs.biz ? 'ok' : 'no'}">${v.docs.biz ? '✓' : '✕'} 사업자등록</span>
+        <span class="chkitem ${v.docs.plan ? 'ok' : 'no'}">${v.docs.plan ? '✓' : '✕'} 도면·배치도</span>
+        <span class="chkitem ${v.docs.insurance ? 'ok' : 'no'}">${v.docs.insurance ? '✓' : '✕'} 행사배상보험</span>
+        <span class="chkitem ok">✓ 수용인원 입력</span>
+      </div>
+      ${!v.docs.plan ? `<div class="rulebox tiny" style="padding:8px 10px">${esc(v.rejectNote || '도면 파일을 확인해 주세요.')}</div>` : ''}
+      <div class="inline" style="gap:6px">
+        <button class="btn btn-primary btn-xs" data-appr="${v.id}">승인</button>
+        <button class="btn btn-danger btn-xs" data-rej="${v.id}">반려</button>
+        <button class="btn btn-xs" data-ask="${v.id}">도면 보완 요청</button>
+      </div>
+    </div>`).join('') : `<div class="empty" style="padding:26px">승인 대기 중인 베뉴가 없습니다.</div>`;
+
+  $$('#approvalList [data-appr]').forEach(b => b.addEventListener('click', () => {
+    const v = getVenue(b.dataset.appr); v.status = 'approved'; v.docs.plan = true;
+    toast(`'${v.name}' 승인 완료 — 의뢰자 목록에서 예약 가능합니다.`);
+    renderAdmin(); renderClient(); renderHost(); buildFilters();
+  }));
+  $$('#approvalList [data-rej]').forEach(b => b.addEventListener('click', () => {
+    const v = getVenue(b.dataset.rej); v.status = 'rejected';
+    toast(`'${v.name}' 반려 처리했습니다. 사유가 베뉴 소유자에게 전달됩니다.`);
+    renderAdmin(); renderClient(); renderHost();
+  }));
+  $$('#approvalList [data-ask]').forEach(b => b.addEventListener('click', () => {
+    const v = getVenue(b.dataset.ask);
+    toast(`'${v.name}' 도면 보완 요청을 발송했습니다. (상태 유지)`);
+  }));
+
+  $('#adminTx').innerHTML = BOOKINGS.map(b => {
+    const v = getVenue(b.venueId);
+    const st = STATUS[b.status];
+    const action = b.status === 'done' ? `<button class="btn btn-xs" data-settle="${b.id}">정산 처리</button>`
+      : b.status === 'rejected' ? '' : `<button class="btn btn-xs" data-tx="${b.id}">상세</button>`;
+    return `<tr>
+      <td class="mono"><b>${b.id}</b></td>
+      <td>${esc(v ? v.name : '-')}<div class="tiny muted">${esc(b.client)}</div></td>
+      <td>${dstr(b.eventDate)}</td>
+      <td class="num mono">${won(b.supply)}</td>
+      <td class="num mono">${won(b.clientFee)}</td>
+      <td class="num mono">${won(b.hostFee)}</td>
+      <td class="num mono"><b style="color:var(--emerald-d)">${won(b.clientFee + b.hostFee)}</b></td>
+      <td><span class="badge ${st.badge}">${st.label}</span></td>
+      <td style="text-align:right">${action}</td>
+    </tr>`;
+  }).join('');
+
+  $$('#adminTx [data-settle]').forEach(btn => btn.addEventListener('click', () => {
+    const b = BOOKINGS.find(x => x.id === btn.dataset.settle);
+    b.status = 'settled';
+    toast(`${b.id} 정산 완료 — 베뉴에 ${won(b.hostPayout)} 입금 처리했습니다.`);
+    renderAdmin(); renderHost(); renderSim();
+  }));
+  $$('#adminTx [data-tx]').forEach(btn => btn.addEventListener('click', () => {
+    const b = BOOKINGS.find(x => x.id === btn.dataset.tx);
+    openTxDetail(b);
+  }));
+
+  const expect = Math.round(gmv * (state.fees.client + state.fees.host) / 100);
+  const noteEl = $('#feePolicyNote');
+  if (noteEl) noteEl.innerHTML = `현재 GMV <b>${wonB(gmv)}</b> 기준, 이 정책을 적용하면 플랫폼 수익은 <b>${wonB(expect)}</b>입니다.`;
+  const liveEl = $('#feeLive');
+  if (liveEl) liveEl.textContent = wonB(expect);
+}
+function openTxDetail(b){
+  const v = getVenue(b.venueId);
+  openModal(`거래 상세 — ${b.id}`, `
+    <div class="inline" style="gap:8px;margin-bottom:12px"><span class="badge ${STATUS[b.status].badge}">${STATUS[b.status].label}</span><b>${esc(v.name)}</b><span class="muted small">${esc(b.client)}</span></div>
+    ${statusStepper(b.status)}
+    <table class="table" style="margin-top:16px">
+      <tbody>
+        <tr><td>행사일 / 인원 / 세팅</td><td class="num">${dstr(b.eventDate)} · ${num(b.ppl)}명 · ${SETUPS.find(s => s.key === b.setup)?.label || '-'}</td></tr>
+        <tr><td>공급가액</td><td class="num mono">${won(b.supply)}</td></tr>
+        <tr><td>의뢰자 수수료 (${pct(b.clientPct)})</td><td class="num mono">${won(b.clientFee)}</td></tr>
+        <tr><td>부가세</td><td class="num mono">${won(b.vat)}</td></tr>
+        <tr><td><b>의뢰자 결제액</b></td><td class="num mono"><b>${won(b.total)}</b></td></tr>
+        <tr><td>베뉴 수수료 (${pct(b.hostPct)})</td><td class="num mono">${won(b.hostFee)}</td></tr>
+        <tr><td>베뉴 정산액</td><td class="num mono">${won(b.hostPayout)}</td></tr>
+        <tr><td>플랫폼 순수익</td><td class="num mono" style="color:var(--emerald-d)"><b>${won(b.clientFee + b.hostFee)}</b></td></tr>
+      </tbody>
+    </table>`);
+}
+/* fee controls */
+function bindFee(inputSel, rangeSel, outSel, key){
+  const sync = (val, from) => {
+    const v = clamp(parseFloat(val || '0'), 0, 30);
+    state.fees[key] = v;
+    $(outSel).textContent = pct(v);
+    if (from !== 'num') $(inputSel).value = v;
+    if (from !== 'range') $(rangeSel).value = v;
+    afterFeeChange();
+  };
+  $(inputSel).addEventListener('input', e => sync(e.target.value, 'num'));
+  $(rangeSel).addEventListener('input', e => sync(e.target.value, 'range'));
+}
+bindFee('#feeClient', '#feeClientRange', '#feeClientOut', 'client');
+bindFee('#feeHost', '#feeHostRange', '#feeHostOut', 'host');
+$('#useGrade').addEventListener('change', e => { state.fees.useGrade = e.target.checked; afterFeeChange(); });
+function afterFeeChange(){
+  renderAdmin();
+  if (state.view === 'client' && state.q.venueId && !$('#venueDetail').classList.contains('hidden')) renderQuoteSummary();
+  if (state.view === 'sim') { /* 시뮬레이터는 독립값 유지 */ }
+}
+
+/* ============================================================
+   SIMULATOR
+   ============================================================ */
+state.sim = { supply:30000000, client:5, host:10, vat:true };
+function simVals(){
+  const S = Math.max(0, state.sim.supply);
+  const clientFee = Math.round(S * state.sim.client / 100);
+  const vat = state.sim.vat ? Math.round((S + clientFee) * 0.10) : 0;
+  const total = S + clientFee + vat;
+  const hostFee = Math.round(S * state.sim.host / 100);
+  const payout = S - hostFee;
+  const platform = clientFee + hostFee;
+  return { S, clientFee, vat, total, hostFee, payout, platform };
+}
+function renderSim(){
+  const s = simVals();
+  const parts = [
+    {k:'베뉴 정산금', v:s.payout, c:'#0FAF7F', dark:false},
+    {k:'플랫폼 베뉴 수수료', v:s.hostFee, c:'#143249', dark:true},
+    {k:'플랫폼 의뢰자 수수료', v:s.clientFee, c:'#2E76E8', dark:true},
+    {k:'부가세', v:s.vat, c:'#CBD8E3', dark:false}
+  ].filter(p => p.v > 0);
+  $('#simBar').innerHTML = parts.map(p => {
+    const w = (p.v / s.total) * 100;
+    return `<div class="seg" style="width:${w}%;background:${p.c};color:${p.dark ? '#fff' : '#123'}">${w > 9 ? p.k.replace('플랫폼 ', '') : ''}</div>`;
+  }).join('');
+  $('#simLegend').innerHTML = parts.map(p => `
+    <div class="row"><span class="k"><span class="sw" style="background:${p.c}"></span>${p.k}</span><b class="mono">${won(p.v)}</b></div>`).join('');
+  $('#simLegend2').innerHTML = `
+    <div class="row"><span class="k">의뢰자 총 결제액</span><b class="mono">${won(s.total)}</b></div>
+    <div class="row"><span class="k">플랫폼 순수수료 수익</span><b class="mono" style="color:var(--emerald-d)">${won(s.platform)}</b></div>
+    <div class="row"><span class="k">플랫폼 수익률 (결제액 대비)</span><b class="mono">${pct(s.total ? s.platform / s.total * 100 : 0)}</b></div>
+    <div class="row"><span class="k">베뉴 실수령률</span><b class="mono">${pct(s.S ? s.payout / s.S * 100 : 0)}</b></div>`;
+  $('#simTable').innerHTML = `
+    <tr><td>베뉴 공급가액</td><td class="muted">대관 + 장비 + 케이터링 + 주차</td><td class="num mono">${won(s.S)}</td><td class="num">${pct(100)}</td></tr>
+    <tr><td>의뢰자 이용 수수료</td><td class="muted">공급가액 × ${pct(state.sim.client)}</td><td class="num mono">${won(s.clientFee)}</td><td class="num">${pct(s.total ? s.clientFee / s.total * 100 : 0)}</td></tr>
+    <tr><td>부가세</td><td class="muted">(공급가액 + 의뢰자 수수료) × 10%</td><td class="num mono">${won(s.vat)}</td><td class="num">${pct(s.total ? s.vat / s.total * 100 : 0)}</td></tr>
+    <tr style="background:var(--navy-900);color:#fff"><td><b>의뢰자 총 결제액</b></td><td style="color:#9DBACB">에스크로 예치</td><td class="num mono"><b>${won(s.total)}</b></td><td class="num">100.0%</td></tr>
+    <tr><td>베뉴 수수료 (차감)</td><td class="muted">공급가액 × ${pct(state.sim.host)}</td><td class="num mono" style="color:#B43434">−${won(s.hostFee)}</td><td class="num">${pct(s.total ? s.hostFee / s.total * 100 : 0)}</td></tr>
+    <tr><td><b>베뉴 정산금</b></td><td class="muted">공급가액 − 베뉴 수수료</td><td class="num mono"><b style="color:var(--emerald-d)">${won(s.payout)}</b></td><td class="num">${pct(s.total ? s.payout / s.total * 100 : 0)}</td></tr>
+    <tr><td><b>플랫폼 순수수료 수익</b></td><td class="muted">의뢰자 수수료 + 베뉴 수수료</td><td class="num mono"><b>${won(s.platform)}</b></td><td class="num">${pct(s.total ? s.platform / s.total * 100 : 0)}</td></tr>`;
+  $('#simSupplyOut').textContent = won(s.S);
+  $('#simClientOut').textContent = pct(state.sim.client);
+  $('#simHostOut').textContent = pct(state.sim.host);
+  $('#simTotalNote').textContent = `의뢰자 결제액 ${wonB(s.total)} 기준 · 부가세 ${state.sim.vat ? '포함' : '제외'}`;
+  if (document.activeElement !== $('#simSupplyNum')) $('#simSupplyNum').value = state.sim.supply;
+  $('#simSupply').value = state.sim.supply;
+  $('#simClient').value = state.sim.client;
+  $('#simHost').value = state.sim.host;
+  $('#simVat').checked = state.sim.vat;
+}
+$('#simSupply').addEventListener('input', e => { state.sim.supply = +e.target.value; renderSim(); });
+$('#simSupplyNum').addEventListener('input', e => { state.sim.supply = clamp(+e.target.value || 0, 0, 500000000); $('#simSupply').value = state.sim.supply; renderSim(); });
+$('#simClient').addEventListener('input', e => { state.sim.client = +e.target.value; renderSim(); });
+$('#simHost').addEventListener('input', e => { state.sim.host = +e.target.value; renderSim(); });
+$('#simVat').addEventListener('change', e => { state.sim.vat = e.target.checked; renderSim(); });
+$('#simSync').addEventListener('click', () => {
+  state.sim.client = state.fees.client;
+  state.sim.host = state.fees.host;
+  renderSim();
+  toast(`관리자 정책값(${pct(state.sim.client)} / ${pct(state.sim.host)})을 불러왔습니다.`);
+});
+
+/* extra revenue cards */
+$('#extraRevenue').innerHTML = [
+  {i:'📌', t:'프리미엄 상단 노출', p:'월 30만원 / 베뉴', d:'검색 결과 상단 고정 + 추천 배지. 베뉴 20곳 기준 월 600만원.'},
+  {i:'⚡', t:'긴급 매칭 부스트', p:'건당 15만원', d:'행사 14일 이내 요청에 우선 노출. 월 40건 기준 600만원.'},
+  {i:'✍️', t:'도면·배치도 제작 대행', p:'베뉴당 80만원', d:'도면 미보유 베뉴에 6종 배치도 제작·검수 제공. 신규 30곳 기준 2,400만원.'},
+  {i:'📊', t:'수요·가격 데이터 리포트', p:'분기 200만원', d:'지역·세팅별 시세와 수요 예측. 호텔·컨벤션 구독.'},
+  {i:'💳', t:'에스크로 선정산 금융', p:'정산금의 1.5%', d:'행사 전 베뉴 선정산(외부 금융 제휴). 금융사 수수료 배분.'},
+  {i:'🎓', t:'MICE 교육·컨설팅 연계', p:'프로그램별 협의', d:'베뉴·PCO 대상 실무 교육, 지자체 유치 컨설팅 패키지.'}
+].map(x => `<div class="card card-pad">
+  <div style="font-size:20px;margin-bottom:6px">${x.i}</div>
+  <h3 style="font-size:14.5px">${x.t}</h3>
+  <div class="badge b-green" style="margin:7px 0">${x.p}</div>
+  <p class="small muted">${x.d}</p>
+</div>`).join('');
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot(){
+  buildFilters();
+  $('#fDate').value = state.q.date;
+  $('#dateNote').textContent = `${dstr(state.q.date)} 기준으로 견적·예약 요청이 진행됩니다.`;
+  renderClient();
+  renderHost();
+  renderAdmin();
+  renderSim();
+}
+boot();
+
+</script>
+</body>
+</html>
