@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E4">
+<meta name="description" content="여수정보과학고 1학년 40명·8모둠 수업용 웹 게임. 3개 라운드로 회의 프로그램 설계를 익히고, 마지막에 학번·이름만 적으면 점수가 자동으로 제출됩니다.">
+<meta property="og:title" content="PCO 루키 챌린지 · 회의 프로그램 설계">
+<meta property="og:description" content="3라운드로 회의 프로그램 설계를 익히는 신입 PCO 게임. 결과 화면에서 학번·이름을 적으면 선생님께 점수가 자동 제출됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://parkhyojung58-spec.github.io/MICEPLATFORM/pco-program-game/">
+<meta property="og:image" content="https://parkhyojung58-spec.github.io/MICEPLATFORM/pco-program-game/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon.png">
+<title>PCO 루키 챌린지: 회의 프로그램 설계</title>
+<style>
+:root{
+  --bg:#FFF6E4; --bg2:#FFE7BE;
+  --surface:#FFFFFF; --surface2:#FFF3DA;
+  --ink:#241C3C; --ink2:#6E6288; --line:#241C3C;
+  --shadowc:rgba(36,28,60,.18);
+  --coral:#FF5F52; --amber:#FFB52E; --mint:#12BFA0; --indigo:#5A5BF0; --sky:#2E9BF0; --grape:#9B5DE5;
+  --okbg:#D6FBEF; --okink:#08806C;
+  --nobg:#FFE0DB; --noink:#C6392C;
+  --dot:rgba(36,28,60,.10);
+  --selbg:#EFEBFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141327; --bg2:#1E1B38;
+    --surface:#221F3E; --surface2:#2B2750;
+    --ink:#F7F2FF; --ink2:#B6ACD6; --line:#0B0A16;
+    --shadowc:rgba(0,0,0,.55);
+    --coral:#FF7A6E; --amber:#FFC65C; --mint:#2BD9B8; --indigo:#8A8BFF; --sky:#59B7FF; --grape:#B77CF0;
+    --okbg:#0C3A32; --okink:#5BEFCF;
+    --nobg:#44201D; --noink:#FF9285;
+    --dot:rgba(255,255,255,.07);
+    --selbg:#332E5E;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Pretendard','Apple SD Gothic Neo',system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(130% 90% at 50% -15%, var(--bg2), var(--bg) 62%);
+  background-attachment:fixed;
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+  line-height:1.5;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(var(--dot) 1.1px, transparent 1.1px);
+  background-size:17px 17px;opacity:.55;
+}
+#app{position:relative;z-index:1}
+.display{font-family:'Jua','Pretendard',sans-serif;font-weight:400;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+b{font-weight:800}
+small{font-size:12.5px}
+
+/* ---------- 카톡 공유용 웹 보정 ---------- */
+.tcount{flex-wrap:wrap}
+.tcount button{flex:1 1 calc(25% - 6px);min-width:56px}
+.submitcard .fields{display:grid;gap:8px;margin-top:10px}
+.submitcard .fields label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.submitcard .fields label>span{flex:none;width:44px}
+.submitcard .fields input,.submitcard .fields select{flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.submitcard .fields select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.submitcard .err{color:var(--noink);font-size:12px;font-weight:700;margin:8px 0 0}
+.submitcard details.rules{margin-top:8px;box-shadow:none}
+.submitcard .dlink{display:inline-flex;text-decoration:none;margin-top:8px}
+.heroclass{display:inline-block;margin:2px 0 8px;padding:4px 10px;border-radius:999px;border:2px solid var(--line);background:var(--selbg);font-size:11px;font-weight:800;letter-spacing:.02em}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+@supports not (background:color-mix(in srgb,red,blue)){ .top{background:var(--bg)} }
+.top-in{max-width:1040px;margin:0 auto;padding:10px 16px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow:hidden}
+.brandmark{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:17px;border:2px solid var(--line);border-radius:11px;background:var(--amber);box-shadow:0 3px 0 var(--line)}
+.brandtx{min-width:0;display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
+.brandk{font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandt{font-family:'Jua',sans-serif;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud{display:flex;gap:6px;flex:none}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 9px;border:2px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:0 3px 0 var(--shadowc);font-size:11px;font-weight:700;color:var(--ink2)}
+.chip b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip-combo{opacity:.45}
+.chip-combo.on{opacity:1;background:var(--amber);color:var(--ink);animation:pump .35s ease}
+.chip-combo.on b{color:var(--ink)}
+@keyframes pump{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+.prog{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px}
+.pstep{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink2);padding:4px 8px;border-radius:9px;border:1.5px solid transparent;overflow:hidden}
+.pstep i{font-style:normal;font-weight:800;font-size:10.5px}
+.pstep span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstep.on{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 2px 0 var(--shadowc)}
+.pstep.done{color:var(--okink);background:var(--okbg)}
+.teamstrip{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.teamstrip::-webkit-scrollbar{display:none}
+.tchip{flex:none;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:700}
+.tchip b{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchip span{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.tchip.on{background:var(--indigo);border-color:var(--line)}
+.tchip.on b,.tchip.on span{color:#fff}
+
+/* ---------- layout ---------- */
+.layout{max-width:1040px;margin:0 auto;padding:14px 16px calc(34px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.stage{min-width:0;display:grid;gap:12px}
+.rail{display:none;min-width:0}
+.stagefoot{display:flex;justify-content:center;padding:2px 0 6px}
+@media(min-width:920px){.stagefoot{display:none}}
+.stagefoot .btn{font-weight:700;color:var(--ink2);box-shadow:none;border-width:1.5px;border-style:dashed;padding:7px 12px;font-size:11.5px}
+@media(min-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr) 292px;align-items:start;gap:18px}
+  .rail{display:grid;gap:12px;position:sticky;top:96px}
+}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--shadowc);padding:16px;min-width:0}
+.card.tint{background:var(--surface2)}
+.ribbon{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.16em;padding:4px 9px;border-radius:6px;background:var(--ink);color:var(--bg)}
+h2.display{font-size:clamp(23px,6.4vw,32px);margin:10px 0 6px;line-height:1.16}
+h3.display{font-size:17px;margin:0 0 4px}
+.lede{margin:0;color:var(--ink2);font-size:14px}
+.lede b{color:var(--ink)}
+
+/* intro */
+.hero{position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-46px;top:-46px;width:132px;height:132px;border-radius:50%;background:var(--amber);opacity:.22;pointer-events:none}
+.roundlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.roundlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface2)}
+.roundlist .rn{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;border:2px solid var(--line);background:var(--mint);color:#062a24;font-weight:900;font-size:12px}
+.roundlist li:nth-child(2) .rn{background:var(--sky)}
+.roundlist li:nth-child(3) .rn{background:var(--grape);color:#fff}
+.roundlist b{display:block;font-size:13.5px}
+.roundlist small{color:var(--ink2)}
+.modes{display:grid;gap:10px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.modes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mode{min-width:0;border:2px solid var(--line);border-radius:15px;padding:12px;background:var(--surface2);display:flex;flex-direction:column;gap:8px}
+.mode p{margin:0;font-size:12px;color:var(--ink2);flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:13px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:14px;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.primary{background:var(--coral);color:#fff}
+.btn.go{background:var(--indigo);color:#fff}
+.btn.mint{background:var(--mint);color:#052b24}
+.btn.ghost{background:var(--surface)}
+.btn.sm{padding:8px 11px;font-size:12.5px;border-radius:11px}
+.tcount{display:flex;gap:6px}
+.tcount button{flex:1;padding:8px 0;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:13px}
+.tcount button.on{background:var(--indigo);color:#fff}
+.tnames{display:grid;gap:6px;margin-top:6px;min-width:0}
+.tnames label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);min-width:0}
+.tnames input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
+.records{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1.5px dashed color-mix(in srgb,var(--line) 30%,transparent)}
+.rec{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);padding:5px 9px;border-radius:9px;background:var(--surface2);border:1.5px solid var(--line)}
+.rec b{color:var(--ink);font-size:13px}
+details.rules{margin-top:0}
+details.rules summary{cursor:pointer;font-weight:800;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:7px}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary::before{content:'▸';font-size:12px;color:var(--ink2);transition:transform .15s}
+details.rules[open] summary::before{transform:rotate(90deg)}
+details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);display:grid;gap:5px}
+
+/* mission track */
+.mtrack{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;padding:3px 2px;scrollbar-width:none}
+.mtrack::-webkit-scrollbar{display:none}
+.mtrack .m{flex:none;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900;border:2px solid var(--line);background:var(--surface);color:var(--ink2)}
+.mtrack .m.done{background:var(--mint);color:#04241f}
+.mtrack .m.miss{background:var(--nobg);border-color:var(--noink);color:var(--noink)}
+.mtrack .m.on{background:var(--amber);color:#2a1c02;transform:scale(1.12);box-shadow:0 2px 0 var(--shadowc)}
+.mtrack .mline{flex:1;height:2px;min-width:6px;background:repeating-linear-gradient(90deg,var(--ink2) 0 4px,transparent 4px 8px);opacity:.4}
+
+/* round header */
+.roundbar{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
+.roundbar .rtag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ink2);min-width:0}
+.roundbar .rtag b{color:var(--ink)}
+.badge-r{flex:none;font-size:10px;font-weight:900;letter-spacing:.1em;padding:3px 7px;border-radius:6px;border:1.5px solid var(--line);background:var(--amber);color:#2a1c02}
+.pill{flex:none;font-size:11.5px;font-weight:800;color:var(--ink2);padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface)}
+.turnpill{background:var(--indigo);color:#fff;border-color:var(--line)}
+
+/* mission card */
+.mission{padding:14px 14px 18px;position:relative}
+.mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.casetag{font-size:10px;font-weight:900;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink2)}
+.casetag.yeosu{background:#DFF3FF;color:#0b4a6b}
+@media (prefers-color-scheme: dark){.casetag.yeosu{background:#10344a;color:#9BDCFF}}
+.qidx{font-size:11.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.casequote{margin:0 0 12px;font-size:15.5px;font-weight:700;line-height:1.55;padding:12px 14px;border-radius:13px;background:var(--surface2);border-left:5px solid var(--amber);position:relative}
+.ask{margin:0 0 10px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 13px;border:2px solid var(--line);border-radius:13px;background:var(--surface);font-size:14px;font-weight:700;box-shadow:0 3px 0 var(--shadowc);transition:transform .08s}
+.opt:active{transform:translateY(2px)}
+.opt .mark{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;border:1.5px solid var(--line);background:var(--surface2);font-size:11.5px;font-weight:900}
+.opt.correct{background:var(--okbg);border-color:var(--okink);color:var(--okink);box-shadow:0 3px 0 var(--okink)}
+.opt.correct .mark{background:var(--okink);color:var(--okbg);border-color:var(--okink)}
+.opt.wrong{background:var(--nobg);border-color:var(--noink);color:var(--noink);box-shadow:0 3px 0 var(--noink)}
+.opt.wrong .mark{background:var(--noink);color:var(--nobg);border-color:var(--noink)}
+.opt.dim{opacity:.45}
+.opt[disabled]{cursor:default}
+
+/* feedback */
+.fb{border:2px solid var(--line);border-radius:16px;padding:13px 14px;background:var(--surface);box-shadow:0 5px 0 var(--shadowc);animation:pop .26s ease}
+.fb.ok{background:var(--okbg);border-color:var(--okink)}
+.fb.no{background:var(--nobg);border-color:var(--noink)}
+.fb-head{display:flex;align-items:center;gap:7px;margin:0 0 5px;font-size:14px;font-weight:900}
+.fb.ok .fb-head{color:var(--okink)}
+.fb.no .fb-head{color:var(--noink)}
+.fb-why{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.fb-act{margin-top:11px;display:flex;justify-content:flex-end}
+@keyframes pop{from{transform:translateY(8px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* round 2 track */
+.track{display:grid;gap:6px}
+.tgroup{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--ink2);margin:6px 0 1px;display:flex;align-items:center;gap:7px}
+.tgroup::after{content:'';flex:1;height:1.5px;background:repeating-linear-gradient(90deg,var(--ink2) 0 5px,transparent 5px 10px);opacity:.45}
+.slot{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--line) 20%,transparent);background:color-mix(in srgb,var(--surface2) 34%,transparent);min-height:44px}
+.slot .snum{opacity:.55}
+.slot .snum{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900;border:1.5px solid var(--ink2);color:var(--ink2)}
+.slot .sempty{font-size:12px;color:var(--ink2);font-weight:700}
+.slot.filled{opacity:1;border:2px solid var(--line);background:var(--surface2);box-shadow:0 2px 0 var(--shadowc);animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
+.slot.filled .snum{opacity:1;border-color:var(--line);background:var(--mint);color:#04241f}
+.slot.filled .semo{font-size:16px}
+.slot.filled .stx{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.slot.filled .stx b{font-size:13px}
+.slot.filled .stx small{color:var(--ink2);font-weight:700;font-variant-numeric:tabular-nums}
+.slot .sok{margin-left:auto;color:var(--okink);font-weight:900}
+.slot.next{border:2px solid var(--indigo);background:var(--selbg)}
+.slot.next .snum{opacity:1;border-color:var(--indigo);color:var(--indigo);animation:pump 1.4s ease infinite}
+@keyframes drop{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}
+
+.deck{display:grid;gap:7px;margin-top:12px}
+@media(min-width:520px){.deck{grid-template-columns:1fr 1fr}}
+.deckcard{display:flex;align-items:center;gap:9px;text-align:left;padding:10px 11px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px;font-weight:700;box-shadow:0 3px 0 var(--shadowc);width:100%;min-width:0}
+.deckcard:active{transform:translateY(2px)}
+.deckcard .demo{flex:none;font-size:16px}
+.deckcard b{min-width:0;overflow-wrap:anywhere}
+.deckcard.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.toast{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.5;animation:pop .22s ease}
+.toast.bad{background:var(--nobg);border-color:var(--noink);color:var(--noink)}
+.toast.good{background:var(--okbg);border-color:var(--okink);color:var(--okink)}
+.toast .tl{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:2px;opacity:.8}
+
+/* round 3 */
+.zones{display:grid;gap:8px;margin-top:12px}
+@media(min-width:560px){.zones{grid-template-columns:1fr 1fr}}
+.zone{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--surface2);min-width:0}
+.zone.pickable{cursor:pointer;box-shadow:0 3px 0 var(--shadowc)}
+.zone.pickable:hover{background:var(--selbg)}
+.zone-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.zone-h b{font-family:'Jua',sans-serif;font-size:14.5px}
+.zone-h small{color:var(--ink2);font-size:11px;font-weight:700}
+.zone-items{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.zchip{font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--surface);border:1.5px solid var(--line);max-width:100%;overflow-wrap:anywhere}
+.zchip.wrongmark{border-color:var(--noink);color:var(--noink);text-decoration:line-through;opacity:.75}
+.chooser{margin-top:12px;padding:11px;border-radius:13px;border:2px dashed var(--line);background:var(--selbg);display:grid;gap:8px}
+.chooser .picked{font-size:13px;font-weight:800;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.zbtns{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+.zbtn{padding:9px 8px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:800;box-shadow:0 2px 0 var(--shadowc)}
+.zbtn:active{transform:translateY(2px)}
+.hintline{margin:0;font-size:12px;color:var(--ink2);font-weight:700}
+
+/* result */
+.result-wrap{display:grid;gap:12px}
+.scorecard{text-align:center;position:relative;overflow:hidden;background:var(--surface)}
+.scorecard::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 12px,var(--dot) 12px 13px);opacity:.6;pointer-events:none}
+.bigscore{font-family:'Jua',sans-serif;font-size:clamp(52px,17vw,74px);line-height:1;margin:8px 0 0;position:relative;font-variant-numeric:tabular-nums}
+.bigscore span{font-size:19px;color:var(--ink2);font-family:'Pretendard',sans-serif;font-weight:800}
+.seal{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-top:12px;padding:12px 20px;border-radius:16px;border:3px solid var(--ink);background:var(--amber);color:#2a1c02;box-shadow:0 5px 0 var(--ink);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both;position:relative}
+.seal .se{font-size:26px}
+.seal .sn{font-family:'Jua',sans-serif;font-size:19px}
+.seal .sr{font-size:10px;font-weight:900;letter-spacing:.14em}
+@keyframes stamp{0%{transform:scale(1.7) rotate(-9deg);opacity:0}60%{transform:scale(.96) rotate(-2deg);opacity:1}100%{transform:none;opacity:1}}
+.gradeline{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.breaks{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:12px;position:relative}
+.breakchip{font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--surface2);border:1.5px solid var(--line)}
+.breakchip.good{background:var(--okbg);border-color:var(--okink);color:var(--okink)}
+.tipcard{background:var(--surface2)}
+.tipcard h3{font-family:'Jua',sans-serif;font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.tipcard p{margin:0;font-size:13px;line-height:1.6}
+.rank{display:grid;gap:7px;margin-top:4px}
+.rankrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.rankrow .rs{flex:none;width:20px;text-align:center}
+.rankrow .rn2{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankbar{flex:1;height:12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface2);overflow:hidden;min-width:0}
+.rankbar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .6s ease}
+.rankrow:first-child .rankbar i{background:var(--amber)}
+.rankrow .rv{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink2);width:38px;text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:130px}
+
+/* rail */
+.rail .card{padding:12px}
+.rail h4{font-family:'Jua',sans-serif;font-size:13.5px;margin:0 0 8px;display:flex;align-items:center;gap:5px;color:var(--ink)}
+.railtxt{font-size:11.5px;color:var(--ink2);line-height:1.6;margin:0}
+.railteams{display:grid;gap:6px}
+.rt{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800}
+.rt .rtn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt .rtv{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.rt .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink2);opacity:.3}
+.rt.on .dot{background:var(--coral);opacity:1}
+.checklist{display:grid;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.checklist div{display:flex;gap:6px;align-items:center}
+.checklist .ck{color:var(--okink)}
+.quiet{font-size:11px;color:var(--ink2);opacity:.8;margin:8px 0 0;line-height:1.5}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= 저장 키 ================= */
+var K_BEST='pco_best_total', K_RUNS='pco_runs', K_R1='pco_r1_done', K_R2='pco_r2_done', K_R3='pco_r3_done';
+function lsGet(k){ try{ var v=localStorage.getItem(k); return v===null?null:v; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* ================= 제출(구글 폼) 설정 ================= */
+/* 폼: PCO 루키 챌린지 점수 제출 · 여수정보과학고 1학년 */
+var FORM_POST='https://docs.google.com/forms/d/e/1FAIpQLSfcyIRmlytXZkaHAL02f1tsGdgqnm-_0AQf3zvZZJ-DdfZ65Q/formResponse';
+var FORM_VIEW='https://docs.google.com/forms/d/e/1FAIpQLSfcyIRmlytXZkaHAL02f1tsGdgqnm-_0AQf3zvZZJ-DdfZ65Q/viewform';
+var ENTRY={sid:'1590997885',name:'1725915654',team:'398441243',total:'1924935326',r1:'2142283788',r2:'206385702',r3:'1683054929',tip:'1384988365'};
+var me={sid:'',name:'',team:'1모둠',sent:false,err:''};
+
+/* ================= 1라운드 카드 ================= */
+var OPTS_KIND=['개최 목적','기대효과'];
+var OPTS_PROG=['핵심 프로그램','실제 프로그램','증대 프로그램'];
+var R1=[
+ {src:'SAFT', kind:'목적', q:'“AI 시대 문화예술의 가치와 첨단기술의 융·복합을 논의하는 국제적 공론장을 조성한다”',
+  ask:'이 문장은 기획서의 어느 칸에 들어갈까요?', opts:OPTS_KIND, ans:0,
+  why:'“무엇을 논의하고 무엇을 만들겠다” = 회의를 여는 이유. 그래서 개최 목적이에요.'},
+ {src:'SAFT', kind:'프로그램', q:'“커피 브레이크와 환영 리셉션으로 참가자들이 자연스럽게 대화를 나눈다”',
+  ask:'이 프로그램은 3단 분류 중 어디에 속할까요?', opts:OPTS_PROG, ans:1,
+  why:'식음료 프로그램(연회·커피 브레이크·리셉션)은 실제 프로그램이에요.'},
+ {src:'여수', kind:'목적', q:'“지역 청소년이 해양 데이터와 AI를 연결해 보는 첫 자리를 여수에서 연다”',
+  ask:'이 문장은 기획서의 어느 칸에 들어갈까요?', opts:OPTS_KIND, ans:0,
+  why:'무엇을 위해 여는지(방향)를 정한 문장은 개최 목적이에요.'},
+ {src:'여수', kind:'프로그램', q:'“초청 연사의 배우자와 동반 가족을 위한 여수 문화 프로그램을 운영한다”',
+  ask:'이 프로그램은 3단 분류 중 어디에 속할까요?', opts:OPTS_PROG, ans:2,
+  why:'배우자 프로그램은 회의 만족을 더하는 증대 프로그램이에요.'},
+ {src:'여수', kind:'목적', q:'“참가 학생의 70%가 MICE·AI 분야 진로를 구체화한다”',
+  ask:'이 문장은 기획서의 어느 칸에 들어갈까요?', opts:OPTS_KIND, ans:1,
+  why:'숫자로 확인하는 ‘행사 뒤의 변화’는 기대효과예요. 목적은 방향, 기대효과는 결과!'},
+ {src:'SAFT', kind:'프로그램', q:'“참가자를 행사장 인근 호텔과 연결하는 숙박 패키지를 운영한다”',
+  ask:'이 프로그램은 3단 분류 중 어디에 속할까요?', opts:OPTS_PROG, ans:1,
+  why:'숙박 프로그램도 실제 프로그램(회의·식음료·숙박·부대행사)이에요.'},
+ {src:'SAFT', kind:'목적', q:'“전문가·시민·학생이 지식과 견해를 나누며 서울의 글로벌 도시 경쟁력이 높아진다”',
+  ask:'이 문장은 기획서의 어느 칸에 들어갈까요?', opts:OPTS_KIND, ans:1,
+  why:'“높아진다”처럼 행사 뒤에 남는 변화는 기대효과예요.'},
+ {src:'여수', kind:'프로그램', q:'“참가자 사이의 정보·지식 공유와 네트워크 형성”',
+  ask:'이 요소는 3단 분류 중 어디에 속할까요?', opts:OPTS_PROG, ans:0,
+  why:'정보·지식·네트워크는 회의의 가장 안쪽 알맹이(핵심 프로그램). 실제 프로그램이 이 알맹이를 구현해요.'}
+];
+
+/* ================= 2라운드 블록 ================= */
+var R2_BLOCKS=[
+ {id:'b1', name:'사전·현장 등록 & 키트 배부', time:'08:30', emo:'🎟️', clue:'행사장 문을 열면 가장 먼저 하는 일이에요. 맨 앞!'},
+ {id:'b2', name:'개회식 & 기조강연', time:'10:00', emo:'🎤', clue:'행사의 시작을 알리는 블록. 등록 바로 다음이에요.'},
+ {id:'b3', name:'커피 브레이크', time:'11:00', emo:'☕', clue:'커피 브레이크는 세션 사이의 짧은 휴식이에요.'},
+ {id:'b4', name:'분과회의(세션)', time:'11:20', emo:'🗂️', clue:'본격적인 토론은 커피 브레이크 다음에 이어져요.'},
+ {id:'b5', name:'오찬 & 네트워킹', time:'12:30', emo:'🍽️', clue:'‘오찬’은 점심 식사. 오후 12시 무렵이에요.'},
+ {id:'b6', name:'패널토론', time:'14:00', emo:'💬', clue:'오찬 뒤 오후의 하이라이트 세션이에요.'},
+ {id:'b7', name:'폐회식', time:'16:30', emo:'🏁', clue:'폐회식은 모든 프로그램이 끝난 뒤예요.'},
+ {id:'b8', name:'여수 밤바다 문화투어', time:'17:30', emo:'🌙', clue:'문화투어는 해가 진 뒤, 마지막 저녁 블록이에요.'}
+];
+var R2_ORDER=['b1','b2','b3','b4','b5','b6','b7','b8'];
+var R2_PERIOD=['오전','오전','오전','오전','오후','오후','오후','저녁'];
+var R2_CRISIS=[
+ {q:'개회식 10분 전. 기조연사의 비행기가 연착되어 30분 늦는다는 연락이 왔다. PCO의 첫 행동은?',
+  opts:['예정대로 개회식을 시작하고 연사 자리는 비워 둔다',
+        '환영사·포럼 소개·안내 영상으로 순서를 바꿔 시간을 채우고, 연사 도착 후 기조강연으로 잇는다',
+        '기조강연을 취소하고 폐회식까지 기다린다'],
+  ans:1,
+  why:'타임테이블은 ‘순서’가 아니라 ‘흐름’이에요. 뒤 블록을 앞으로 당겨 빈 시간을 메우는 게 PCO의 순발력!'},
+ {q:'오찬 직후 13:00 세션. 참가자들이 졸고 있다. 운영 방식을 바꾼다면?',
+  opts:['남은 시간을 강의로 채워 빨리 끝낸다',
+        '원탁 토의·퀴즈·짧은 체험으로 바꿔 참가자가 몸을 움직이게 한다',
+        '세션을 30분 일찍 끝내고 자유시간을 준다'],
+  ans:1,
+  why:'교과서 수행 팁: 중간에 흥미로운 운영 방식을 넣어 집중도와 만족도를 높여요. 앉아만 있으면 집중력은 떨어져요.'}
+];
+
+/* ================= 3라운드 카드 ================= */
+var R3_ZONES=[
+ {id:'z1', label:'D-10M ~ 8M', sub:'사람과 장소 먼저', tip:'연사 섭외 · 대관 · 초록 요청'},
+ {id:'z2', label:'D-6M ~ 4M', sub:'논문 단계', tip:'초록 심사 · 발표자 확정 · 초록집'},
+ {id:'z3', label:'D-2M ~ 1M', sub:'알리고 준비', tip:'식음료 견적 · 기자설명회 · 홍보'},
+ {id:'z4', label:'D-1 ~ D-DAY', sub:'현장에서', tip:'리허설 · 동선 · 현장 운영'}
+];
+var R3_CARDS=[
+ {id:'c1', t:'초청 연사 섭외 시작 & 행사장 대관 확정', z:'z1', emo:'🤝', why:'가장 먼저 움직이는 일. D-10M쯤 주요 연사를 섭외하고 대관을 확정해요.'},
+ {id:'c2', t:'1차 초록 요청(Call for Paper) · 조기등록 시작', z:'z1', emo:'📣', why:'일찍 알려야 논문이 모여요. D-10M~8M에 초록 요청과 조기등록을 시작해요.'},
+ {id:'c3', t:'초록 심사 & 합격자·발표자 확정', z:'z2', emo:'🔎', why:'접수된 초록을 심사해 D-6M~4M에 발표자를 확정해요.'},
+ {id:'c4', t:'발표자료 요청 & 초록집 제작', z:'z2', emo:'📚', why:'발표자가 정해진 뒤 자료를 받아 초록집을 만들어요(D-4M 무렵).'},
+ {id:'c5', t:'식음료(F&B) 견적 요청', z:'z3', emo:'🍱', why:'실습 자료에도 “2달 전”. 인원과 메뉴가 정해지는 D-2M에 견적을 요청해요.'},
+ {id:'c6', t:'기자설명회 개최 & 사전 홍보', z:'z3', emo:'📰', why:'행사 2개월 전쯤 기자설명회를 열고 보도자료로 알려요.'},
+ {id:'c7', t:'리허설 & 현장 동선 점검', z:'z4', emo:'🚶', why:'D-1에는 회의장을 돌며 리허설하고 동선을 확인해요.'},
+ {id:'c8', t:'현장 등록 데스크·키트 배부 운영', z:'z4', emo:'🎫', why:'D-DAY 당일! 키오스크·키트 배부처·운영요원을 배치해요.'}
+];
+var R1_MAX=40, R2_MAX=30, R3_MAX=30;
+
+/* ================= 상태 ================= */
+var app=document.getElementById('app');
+var st=null, prevScreen='';
+var setup={count:2, names:['1모둠','2모둠','3모둠','4모둠','5모둠','6모둠','7모둠','8모둠']};
+
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function byId(list,id){ for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; } return null; }
+function r1MaxScore(){ return R1_MAX; }
+
+function newGame(mode,names){
+  st={
+    mode:mode, screen:'r1', turn:0,
+    teams:names.map(function(n){return {name:n, score:0};}),
+    base:0, combo:0, comboBonus:0, bestCombo:0,
+    roundScore:{r1:0,r2:0,r3:0},
+    r1:{i:0, picked:-1, correct:0, res:[]},
+    r2:{slots:[], pool:shuffle(R2_ORDER), wrong:{}, hint:'', hintKind:'', phase:'place', ci:0, cpick:-1, ccorrect:0},
+    r3:{pool:shuffle(R3_CARDS.map(function(c){return c.id;})), picked:null, zoneWrong:{}, cardWrong:{}, placed:{}, hint:'', hintKind:'', done:false},
+    total:0
+  };
+}
+
+/* ================= 점수 ================= */
+function award(p){
+  st.base+=p;
+  st.teams[st.turn].score+=p;
+}
+function comboUp(){
+  st.combo++;
+  if(st.combo>st.bestCombo) st.bestCombo=st.combo;
+  if(st.combo%5===0 && st.comboBonus<5){ st.comboBonus+=1; return true; }
+  return false;
+}
+function comboBreak(){ st.combo=0; }
+function advanceTurn(){ if(st.teams.length>1){ st.turn=(st.turn+1)%st.teams.length; } }
+function currentTeamName(){ return st.teams.length>1? st.teams[st.turn].name : '내 점수'; }
+
+/* ================= 라우팅 ================= */
+function go(screen){ st.screen=screen; render(); }
+
+function render(){
+  var s=st?st.screen:'intro';
+  if(s==='intro'){ app.innerHTML=introHTML(); }
+  else if(s==='result'){ app.innerHTML=topHTML()+resultHTML(); }
+  else { app.innerHTML=topHTML()+'<div class="layout"><div class="stage">'+stageHTML()+'<div class="stagefoot"><button class="btn sm ghost" data-act="home">⟲ 처음으로</button></div></div><aside class="rail">'+railHTML()+'</aside></div>'; }
+  if(s!==prevScreen){ try{ window.scrollTo(0,0); }catch(e){} }
+  prevScreen=s;
+  hook(s);
+}
+
+function stageHTML(){
+  if(!st) return '';
+  if(st.screen==='r1') return r1HTML();
+  if(st.screen==='r2') return r2HTML();
+  if(st.screen==='crisis') return crisisHTML();
+  if(st.screen==='r3') return r3HTML();
+  return '';
+}
+
+/* ================= 상단 ================= */
+function roundIndex(s){
+  if(s==='r1') return 1;
+  if(s==='r2'||s==='crisis') return 2;
+  if(s==='r3') return 3;
+  return 4;
+}
+function topHTML(){
+  var cur=roundIndex(st.screen);
+  var names=['목적·분류','D-DAY 표','D-10M'];
+  var steps='';
+  for(var i=1;i<=3;i++){
+    var cls= i<cur?'done':(i===cur?'on':'');
+    steps+='<div class="pstep '+cls+'"><i>R'+i+'</i><span>'+names[i-1]+'</span></div>';
+  }
+  var pts = st.teams.length>1 ? st.teams[st.turn].score : Math.min(100, st.base+st.comboBonus);
+  var strip='';
+  if(st.teams.length>1){
+    strip='<div class="teamstrip">'+st.teams.map(function(t,i){
+      return '<div class="tchip '+(i===st.turn?'on':'')+'"><b>'+esc(t.name)+'</b><span>'+t.score+'점</span></div>';
+    }).join('')+'</div>';
+  }
+  return '<header class="top">'
+    +'<div class="top-in">'
+      +'<div class="brand"><div class="brandmark">🎮</div><div class="brandtx"><span class="brandk">PCO CHALLENGE</span><span class="brandt">회의 프로그램 설계</span></div></div>'
+      +'<div class="hud">'
+        +'<div class="chip chip-score"><span>'+esc(currentTeamName())+'</span><b>'+pts+'</b></div>'
+        +'<div class="chip chip-combo '+(st.combo>=2?'on':'')+'">🔥<b>'+st.combo+'</b><span>콤보</span></div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="prog">'+steps+'</div>'
+    +strip
+  +'</header>';
+}
+
+/* ================= 인트로 ================= */
+function recordsHTML(){
+  var best=lsGet(K_BEST), runs=lsGet(K_RUNS);
+  var r1=lsGet(K_R1)==='1', r2=lsGet(K_R2)==='1', r3=lsGet(K_R3)==='1';
+  if(best===null && !r1 && !r2 && !r3) return '';
+  var done=[];
+  if(r1) done.push('R1'); if(r2) done.push('R2'); if(r3) done.push('R3');
+  return '<div class="records">'
+    +'<div class="rec">🏆 최고 <b>'+(best===null?'—':best+'점')+'</b></div>'
+    +'<div class="rec">✅ 완료 라운드 <b>'+(done.length?done.join(' · '):'아직 없음')+'</b></div>'
+    +(runs?'<div class="rec">🔁 도전 <b>'+runs+'회</b></div>':'')
+  +'</div>';
+}
+function introHTML(){
+  var tn='';
+  for(var i=0;i<setup.count;i++){
+    tn+='<label>팀'+(i+1)+'<input type="text" data-team="'+i+'" maxlength="10" value="'+esc(setup.names[i])+'" placeholder="'+(i+1)+'모둠"></label>';
+  }
+  return '<div class="layout" style="grid-template-columns:1fr;max-width:760px">'
+   +'<div class="stage">'
+    +'<section class="card hero">'
+      +'<span class="ribbon">MISSION BRIEF</span>'
+      +'<h2 class="display">신입 PCO, 첫 출근!</h2>'
+      +'<span class="heroclass">여수정보과학고 1학년 · 8모둠 수업용</span>'
+      +'<p class="lede">2027 여수 해양·AI 청소년 포럼을 준비하는 <b>신입 PCO</b>가 되었어요. 3개의 라운드를 통과하며 <b>회의 프로그램 설계</b>의 감을 잡아 보세요. 카드를 넘기고, 시간표를 짜고, D-10M 타임라인을 꽂으면 끝! 마지막에 학번·이름을 적으면 점수가 선생님께 자동으로 갑니다.</p>'
+      +'<ul class="roundlist">'
+        +'<li><span class="rn">R1</span><div><b>목적 vs 기대효과 · 3단 분류</b><small>카드 8장 · 정답마다 한 줄 해설</small></div></li>'
+        +'<li><span class="rn">R2</span><div><b>D-DAY 타임테이블 퍼즐</b><small>8개 블록 줄 세우기 + 돌발 미션 2개</small></div></li>'
+        +'<li><span class="rn">R3</span><div><b>D-10M ~ D-DAY 타임라인</b><small>실무 카드 8장을 시기별로 꽂기</small></div></li>'
+      +'</ul>'
+    +'</section>'
+    +'<section class="card">'
+      +'<div class="modes">'
+        +'<div class="mode">'
+          +'<h3 class="display">🎯 혼자 도전</h3>'
+          +'<p>혼자서 3라운드를 달리고 내 PCO 등급을 받아요. 결과 화면에서 점수를 선생님께 제출! (최고 점수는 이 기기에만 저장돼요)</p>'
+          +'<button class="btn primary" data-act="start-solo">혼자 시작하기</button>'
+        +'</div>'
+        +'<div class="mode">'
+          +'<h3 class="display">🏁 모둠 대전</h3>'
+          +'<p>2~8모둠이 번갈아 미션을 풀어요. 맞히면 그 모둠 점수! 마지막에 모둠 순위 발표.</p>'
+          +'<div class="tcount" id="tcount">'
+            +[2,3,4,5,6,7,8].map(function(n){return '<button data-act="teamcount" data-n="'+n+'" class="'+(setup.count===n?'on':'')+'">'+n+'모둠</button>';}).join('')
+          +'</div>'
+          +'<div class="tnames" id="tnames">'+tn+'</div>'
+          +'<button class="btn go" data-act="start-team">모둠 대전 시작</button>'
+        +'</div>'
+      +'</div>'
+      +recordsHTML()
+    +'</section>'
+    +'<details class="card rules">'
+      +'<summary>진행 방법 · 교구 사용 팁</summary>'
+      +'<ul>'
+        +'<li>한 사람(또는 한 모둠)이 3라운드 약 10~15분. 모둠 대전은 화면 하나를 함께 보며 진행해요.</li>'
+        +'<li>R1은 ‘목적=왜 여는가 / 기대효과=끝나고 무엇이 달라지는가’로 구분하면 쉬워요.</li>'
+        +'<li>R2·R3는 틀려도 힌트가 나오니, 왜 그 자리인지 소리 내어 설명해 보게 하세요.</li>'
+        +'<li>끝나면 약한 라운드의 복습 팁이 한 줄 나옵니다. 그 문장만 칠판에 적어 두세요.</li>'
+      +'</ul>'
+    +'</details>'
+  +'</div></div>';
+}
+
+/* ================= R1 ================= */
+function r1HTML(){
+  var q=R1[st.r1.i], picked=st.r1.picked;
+  var opts=q.opts.map(function(o,i){
+    var cls='';
+    if(picked>=0){
+      if(i===q.ans) cls='correct';
+      else if(i===picked) cls='wrong';
+      else cls='dim';
+    }
+    return '<button class="opt '+cls+'" '+(picked>=0?'disabled':'')+' data-act="r1pick" data-i="'+i+'">'
+      +'<span class="mark">'+String.fromCharCode(65+i)+'</span><span>'+esc(o)+'</span></button>';
+  }).join('');
+  var fb='';
+  if(picked>=0){
+    var ok=(picked===q.ans);
+    fb='<div class="fb '+(ok?'ok':'no')+'">'
+      +'<p class="fb-head">'+(ok?'✅ 정답! +5'+(st.combo>0&&st.combo%5===0?' · 🔥 '+st.combo+'콤보!':'') :'❌ 아쉬워요')+'</p>'
+      +'<p class="fb-why">'+esc(q.why)+'</p>'
+      +'<div class="fb-act"><button class="btn '+(ok?'mint':'ghost')+'" data-act="r1next">'+(st.r1.i<R1.length-1?'다음 카드 →':'D-DAY 퍼즐로 →')+'</button></div>'
+    +'</div>';
+  }
+  var trk='';
+  for(var k=0;k<R1.length;k++){
+    var cls2 = k<st.r1.res.length ? (st.r1.res[k]===1?'done':'miss') : (k===st.r1.i?'on':'');
+    if(k>0) trk+='<span class="mline"></span>';
+    trk+='<span class="m '+cls2+'">'+(k+1)+'</span>';
+  }
+  return '<section class="roundbar">'
+      +'<div class="rtag"><span class="badge-r">ROUND 1</span><b>목적 vs 기대효과</b></div>'
+      +'<span class="pill">'+(st.r1.i+1)+' / '+R1.length+'</span>'
+    +'</section>'
+    +'<div class="mtrack">'+trk+'</div>'
+    +'<article class="card mission">'
+      +'<div class="mission-top">'
+        +'<span class="casetag '+(q.src==='여수'?'yeosu':'')+'">CASE · '+(q.src==='여수'?'2027 여수 해양·AI 청소년 포럼':'2026 서울국제예술포럼 SAFT')+'</span>'
+        +'<span class="qidx">'+(st.teams.length>1?'🎯 '+esc(st.teams[st.turn].name):'카드 '+(st.r1.i+1))+'</span>'
+      +'</div>'
+      +'<p class="casequote">'+esc(q.q)+'</p>'
+      +'<p class="ask">'+esc(q.ask)+'</p>'
+      +'<div class="opts">'+opts+'</div>'
+    +'</article>'
+    +fb;
+}
+
+/* ================= R2 ================= */
+function r2HTML(){
+  var r2=st.r2;
+  var track='', lastP='';
+  for(var i=0;i<8;i++){
+    if(R2_PERIOD[i]!==lastP){
+      lastP=R2_PERIOD[i];
+      track+='<div class="tgroup">'+lastP+'</div>';
+    }
+    var id=r2.slots[i];
+    if(id){
+      var b=byId(R2_BLOCKS,id);
+      track+='<div class="slot filled"><span class="snum">'+(i+1)+'</span><span class="semo">'+b.emo+'</span>'
+        +'<div class="stx"><b>'+esc(b.name)+'</b><small>'+b.time+'</small></div><span class="sok">✓</span></div>';
+    } else if(i===r2.slots.length){
+      track+='<div class="slot next"><span class="snum">'+(i+1)+'</span><span class="sempty">이 자리에 다음 블록을 놓아요</span></div>';
+    } else {
+      track+='<div class="slot"><span class="snum">'+(i+1)+'</span><span class="sempty">—</span></div>';
+    }
+  }
+  var deck=r2.pool.map(function(id){
+    var b=byId(R2_BLOCKS,id);
+    return '<button class="deckcard" data-act="r2place" data-id="'+id+'"><span class="demo">'+b.emo+'</span><b>'+esc(b.name)+'</b></button>';
+  }).join('');
+  var toast='';
+  if(r2.hint){ toast='<div class="toast '+r2.hintKind+'"><span class="tl">'+(r2.hintKind==='good'?'배치 완료':'힌트')+'</span>'+esc(r2.hint)+'</div>'; }
+
+  if(r2.phase==='done'){
+    return '<section class="roundbar"><div class="rtag"><span class="badge-r">ROUND 2</span><b>D-DAY 타임테이블</b></div><span class="pill">완성!</span></section>'
+      +'<article class="card mission"><p class="ask">🕒 완성된 하루</p><div class="track">'+track+'</div>'
+      +'<div class="fb ok" style="margin-top:12px"><p class="fb-head">🎉 타임테이블 완성!</p>'
+      +'<p class="fb-why">등록 → 개회식 → 커피 브레이크 → 분과회의 → 오찬 → 패널토론 → 폐회식 → 문화투어. 오전·오후·저녁 흐름이 살아 있어요. 이제 돌발 미션이 기다립니다.</p>'
+      +'<div class="fb-act"><button class="btn primary" data-act="r2tocrisis">돌발 미션 시작 →</button></div></div></article>';
+  }
+
+  return '<section class="roundbar">'
+      +'<div class="rtag"><span class="badge-r">ROUND 2</span><b>타임테이블 퍼즐</b></div>'
+      +'<span class="pill">'+r2.slots.length+' / 8</span>'
+    +'</section>'
+    +'<article class="card mission">'
+      +'<p class="ask" style="margin-bottom:6px">카드를 <b>오전 → 오후 → 저녁</b> 순서대로 탭해 아래 칸에 쌓아 보세요. 틀리면 힌트가 나와요.</p>'
+      +'<div class="track">'+track+'</div>'
+      +(r2.slots.length===0?'':'')
+    +'</article>'
+    +'<div class="card tint">'
+      +'<p class="ask" style="margin-bottom:8px">🗂️ 남은 블록 <span class="pill" style="margin-left:4px">'+r2.pool.length+'장</span></p>'
+      +'<div class="deck">'+deck+'</div>'
+      +toast
+    +'</div>';
+}
+
+function crisisHTML(){
+  var c=R2_CRISIS[st.r2.ci], pick=st.r2.cpick;
+  var opts=c.opts.map(function(o,i){
+    var cls='';
+    if(pick>=0){ if(i===c.ans) cls='correct'; else if(i===pick) cls='wrong'; else cls='dim'; }
+    return '<button class="opt '+cls+'" '+(pick>=0?'disabled':'')+' data-act="cpick" data-i="'+i+'"><span class="mark">'+String.fromCharCode(65+i)+'</span><span>'+esc(o)+'</span></button>';
+  }).join('');
+  var fb='';
+  if(pick>=0){
+    var ok=(pick===c.ans);
+    fb='<div class="fb '+(ok?'ok':'no')+'"><p class="fb-head">'+(ok?'✅ 좋은 판단! +3':'❌ 실제 현장이라면 위험해요')+'</p>'
+      +'<p class="fb-why">'+esc(c.why)+'</p>'
+      +'<div class="fb-act"><button class="btn '+(ok?'mint':'ghost')+'" data-act="cnext">'+(st.r2.ci<R2_CRISIS.length-1?'다음 돌발 미션 →':'D-10M 타임라인으로 →')+'</button></div></div>';
+  }
+  return '<section class="roundbar"><div class="rtag"><span class="badge-r">ROUND 2</span><b>돌발 미션</b></div><span class="pill">'+(st.r2.ci+1)+' / '+R2_CRISIS.length+'</span></section>'
+    +'<article class="card mission">'
+      +'<div class="mission-top"><span class="casetag" style="background:var(--nobg);color:var(--noink);border-color:var(--noink)">⚠️ SITUATION</span>'
+      +'<span class="qidx">'+(st.teams.length>1?'🎯 '+esc(st.teams[st.turn].name):'긴급')+'</span></div>'
+      +'<p class="casequote" style="border-left-color:var(--coral)">'+esc(c.q)+'</p>'
+      +'<p class="ask">어떻게 대응할까요?</p>'
+      +'<div class="opts">'+opts+'</div>'
+    +'</article>'+fb;
+}
+
+/* ================= R3 ================= */
+function r3HTML(){
+  var r3=st.r3;
+  var deck=r3.pool.map(function(id){
+    var c=byId(R3_CARDS,id);
+    var sel=(r3.picked===id);
+    return '<button class="deckcard '+(sel?'sel':'')+'" data-act="r3pick" data-id="'+id+'" style="'+(sel?'background:var(--selbg);border-color:var(--indigo)':'')+'"><span class="demo">'+c.emo+'</span><b>'+esc(c.t)+'</b></button>';
+  }).join('');
+
+  var zoneHTML=R3_ZONES.map(function(z){
+    var items=R3_CARDS.filter(function(c){ return r3.placed[c.id]===z.id; }).map(function(c){
+      return '<span class="zchip">'+c.emo+' '+esc(c.t)+'</span>';
+    }).join('');
+    var wrongs=R3_CARDS.filter(function(c){ return r3.zoneWrong[c.id]===z.id; }).map(function(c){
+      return '<span class="zchip wrongmark">'+esc(c.t)+'</span>';
+    }).join('');
+    return '<div class="zone"><div class="zone-h"><b>'+esc(z.label)+'</b><small>'+esc(z.sub)+'</small></div>'
+      +'<div class="zone-items">'+(items||wrongs?items+wrongs:'<span class="zchip" style="opacity:.55;border-style:dashed">아직 비어 있어요</span>')+'</div></div>';
+  }).join('');
+
+  var chooser='';
+  if(r3.picked){
+    var pc=byId(R3_CARDS,r3.picked);
+    chooser='<div class="chooser" id="chooserBox"><div class="picked"><span>'+pc.emo+'</span><span>'+esc(pc.t)+'</span></div>'
+      +'<p class="hintline">이 카드를 어느 시기에 꽂을까요?</p>'
+      +'<div class="zbtns">'+R3_ZONES.map(function(z){
+          return '<button class="zbtn" data-act="r3place" data-z="'+z.id+'">'+esc(z.label)+'</button>';
+        }).join('')+'</div>'
+      +'<button class="btn sm ghost" data-act="r3cancel">카드 다시 고르기</button></div>';
+  } else {
+    chooser='<div class="chooser" id="chooserBox"><p class="hintline">👇 아래 카드에서 하나를 골라 주세요. 고르면 시기 버튼이 나타나요.</p></div>';
+  }
+
+  var toast='';
+  if(r3.hint){ toast='<div class="toast '+r3.hintKind+'"><span class="tl">'+(r3.hintKind==='good'?'꽂았어요':'다시 생각해 봐요')+'</span>'+esc(r3.hint)+'</div>'; }
+
+  if(r3.done){
+    return '<section class="roundbar"><div class="rtag"><span class="badge-r">ROUND 3</span><b>D-10M 타임라인</b></div><span class="pill">완성!</span></section>'
+      +'<article class="card mission"><p class="ask">🗓️ 완성된 타임라인</p><div class="zones">'+zoneHTML+'</div>'
+      +'<div class="fb ok" style="margin-top:12px"><p class="fb-head">🏆 3라운드 모두 통과!</p>'
+      +'<p class="fb-why">먼저 사람(연사·대관·초록), 다음 종이(심사·발표자·초록집), 그다음 알리기(식음료·기자설명회), 마지막 현장(리허설·등록). 이 순서가 PCO의 기본 리듬이에요.</p>'
+      +'<div class="fb-act"><button class="btn primary" data-act="finish">내 등급 확인하기 →</button></div></div></article>';
+  }
+
+  return '<section class="roundbar">'
+      +'<div class="rtag"><span class="badge-r">ROUND 3</span><b>D-10M ~ D-DAY</b></div>'
+      +'<span class="pill">'+Object.keys(r3.placed).length+' / 8</span>'
+    +'</section>'
+    +'<article class="card mission">'
+      +'<p class="ask" style="margin-bottom:8px">실무 카드 8장을 알맞은 <b>시기</b>에 꽂으세요. 카드를 탭 → 시기 버튼 탭!</p>'
+      +chooser
+      +'<div class="deck" style="margin-top:10px">'+deck+'</div>'
+      +toast
+    +'</article>'
+    +'<div class="card tint"><p class="ask" style="margin-bottom:6px">🗓️ 시기별 보드</p><div class="zones">'+zoneHTML+'</div></div>';
+}
+
+/* ================= 결과 ================= */
+function gradeOf(t){
+  if(t>=90) return {name:'마스터 컨벤션 기획자', emo:'👑', rank:'MASTER', line:'와! 이제 친구들에게 회의 프로그램 설계를 설명할 수 있어요.'};
+  if(t>=70) return {name:'프로 PCO', emo:'🏅', rank:'PRO', line:'현장에 바로 투입해도 좋아요. 한 라운드만 더 다듬으면 마스터!'};
+  return {name:'견습 PCO', emo:'🎒', rank:'ROOKIE', line:'첫 출근 치고 충분해요. 복습 팁 한 줄만 챙기면 금방 올라가요.'};
+}
+function weakestTip(){
+  var d={r1:st.roundScore.r1/R1_MAX, r2:st.roundScore.r2/R2_MAX, r3:st.roundScore.r3/R3_MAX};
+  var key='r1', min=2;
+  ['r1','r2','r3'].forEach(function(k){ if(d[k]<min){ min=d[k]; key=k; } });
+  if(min>=0.93){
+    return {key:'all', label:'전체', text:'세 라운드 모두 안정적이에요! 친구에게 “목적 → 프로그램 3단 → D-10M 흐름”을 직접 설명해 보면 더 오래 남아요. 다음엔 다른 모둠의 타임테이블을 함께 검토해 보세요.'};
+  }
+  var tips={
+    r1:'목적은 “왜 여는가”, 기대효과는 “끝나고 무엇이 달라지는가”. 문장을 읽고 ∼하기 위해 / ∼하게 된다로 나눠 보세요. 핵심=정보·지식·네트워크, 실제=회의·식음료·숙박·부대행사, 증대=배우자·포스트투어.',
+    r2:'타임테이블은 오전(등록→개회식→세션) → 오후(오찬→패널→폐회식) → 저녁(문화투어) 큰 칸부터. 돌발 상황에선 “뒤 블록을 앞으로 당겨 빈 시간을 메운다”를 기억하세요.',
+    r3:'“먼저 사람, 다음 종이, 마지막 현장”: D-10M 연사·대관·초록요청 → D-6~4M 심사·발표자·초록집 → D-2M 식음료 견적·기자설명회 → D-1 리허설·현장 등록.'
+  };
+  return {key:key, text:tips[key], label:key==='r1'?'1라운드':(key==='r2'?'2라운드':'3라운드')};
+}
+function submitHTML(){
+  if(!st || st.mode!=='solo'){
+    return '<section class="card"><h3>🏁 모둠 대전 모드</h3><p class="quiet" style="margin-top:4px">점수 제출은 <b>혼자 도전</b>에서 해요. 40명이 각자 폰으로 혼자 도전한 뒤 학번·이름을 적으면 선생님 쪽에 모입니다. 모둠 대전은 화면 하나를 함께 보며 수업할 때 쓰는 모드예요.</p><div class="actions" style="margin-top:10px"><button class="btn primary" data-act="home">혼자 도전으로 가기</button></div></section>';
+  }
+  var tip=weakestTip();
+  var opt='';
+  for(var i=1;i<=8;i++){
+    var v=i+'모둠';
+    opt+='<option value="'+v+'"'+(me.team===v?' selected':'')+'>'+v+'</option>';
+  }
+  var fb='';
+  if(me.err){ fb='<p class="err">'+esc(me.err)+'</p>'; }
+  if(me.sent){ fb='<div class="toast good"><span class="tl">SUBMITTED</span>제출 완료! 선생님 쪽에 점수가 들어갔어요. 이 화면을 닫아도 돼요.</div>'; }
+  var btn=me.sent
+    ? '<button class="btn mint" data-act="sent-again" style="box-shadow:none;border-style:dashed;font-size:12.5px">⟲ 다른 점수로 다시 제출</button>'
+    : '<button class="btn go" data-act="submit">📮 선생님께 점수 제출하기</button>';
+  var pre=FORM_VIEW+'?usp=pp_url'
+    +'&entry.'+ENTRY.sid+'='+encodeURIComponent(me.sid||'')
+    +'&entry.'+ENTRY.name+'='+encodeURIComponent(me.name||'')
+    +'&entry.'+ENTRY.team+'='+encodeURIComponent(me.team)
+    +'&entry.'+ENTRY.total+'='+encodeURIComponent(st?st.total:'')
+    +'&entry.'+ENTRY.r1+'='+encodeURIComponent(st?st.roundScore.r1:'')
+    +'&entry.'+ENTRY.r2+'='+encodeURIComponent(st?st.roundScore.r2:'')
+    +'&entry.'+ENTRY.r3+'='+encodeURIComponent(st?st.roundScore.r3:'')
+    +'&entry.'+ENTRY.tip+'='+encodeURIComponent(tip.label+' · '+tip.text);
+  return '<section class="card submitcard">'
+    +'<span class="ribbon" style="background:var(--indigo);color:#fff">SUBMIT SCORE</span>'
+    +'<h3 style="margin-top:8px">📮 선생님께 점수 제출</h3>'
+    +'<p class="quiet" style="margin-top:4px">학번과 이름을 적고 버튼을 누르면 내 점수가 자동으로 제출돼요. 한 번만 제출하면 돼요.</p>'
+    +'<div class="fields">'
+      +'<label><span>학번</span><input type="text" inputmode="numeric" autocomplete="off" data-me="sid" maxlength="8" value="'+esc(me.sid)+'" placeholder="예: 10101"></label>'
+      +'<label><span>이름</span><input type="text" autocomplete="off" data-me="name" maxlength="10" value="'+esc(me.name)+'" placeholder="예: 홍길동"></label>'
+      +'<label><span>모둠</span><select data-me="team">'+opt+'</select></label>'
+    +'</div>'
+    +fb
+    +'<div class="actions" style="margin-top:12px">'+btn+'</div>'
+    +'<details class="rules"><summary>제출이 안 될 때</summary><p class="quiet">아래 버튼을 누르면 내 점수가 미리 적힌 폼이 열려요. 맨 아래 <b>제출</b>만 누르면 됩니다.</p><a class="btn sm ghost dlink" href="'+pre+'" target="_blank" rel="noopener">폼으로 직접 제출하기</a></details>'
+  +'</section>';
+}
+function submitScore(){
+  var sid=(me.sid||'').trim(), nm=(me.name||'').trim();
+  if(!st){ return; }
+  if(!sid){ me.err='학번을 먼저 적어 주세요.'; render(); return; }
+  if(!nm){ me.err='이름을 먼저 적어 주세요.'; render(); return; }
+  me.err='';
+  var tip=weakestTip();
+  var pairs=[[ENTRY.sid,sid],[ENTRY.name,nm],[ENTRY.team,me.team],
+    [ENTRY.total,String(st.total)],[ENTRY.r1,String(st.roundScore.r1)],
+    [ENTRY.r2,String(st.roundScore.r2)],[ENTRY.r3,String(st.roundScore.r3)],
+    [ENTRY.tip,tip.label+' · '+tip.text]];
+  var body=pairs.map(function(p){ return 'entry.'+p[0]+'='+encodeURIComponent(p[1]); }).join('&');
+  me.sent=true;
+  try{
+    fetch(FORM_POST,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body}).catch(function(){});
+  }catch(e){}
+  render();
+}
+function resultHTML(){
+  var g=gradeOf(st.total);
+  var tip=weakestTip();
+  var rankHtml='';
+  if(st.teams.length>1){
+    var sorted=st.teams.slice().sort(function(a,b){ return b.score-a.score; });
+    var max=Math.max.apply(null,st.teams.map(function(t){return t.score;}).concat([1]));
+    var rankHtml2='';
+    sorted.forEach(function(t,i){
+      var top=sorted[0].score;
+      var pos=i+1;
+      if(t.score===top) pos=1;
+      var medal=pos===1?'🥇':(pos===2?'🥈':(pos===3?'🥉':String(pos)));
+      rankHtml2+='<div class="rankrow"><span class="rs">'+medal+'</span>'
+        +'<span class="rn2">'+esc(t.name)+'</span>'
+        +'<span class="rankbar"><i style="width:'+Math.round(t.score/max*100)+'%"></i></span>'
+        +'<span class="rv">'+t.score+'점</span></div>';
+    });
+    rankHtml='<div class="card"><h3 class="display" style="margin-bottom:8px">🏁 모둠 순위</h3><div class="rank">'+rankHtml2+'</div></div>';
+  }
+  var best=lsGet(K_BEST);
+  var roundsDone=[];
+  if(lsGet(K_R1)==='1') roundsDone.push('R1');
+  if(lsGet(K_R2)==='1') roundsDone.push('R2');
+  if(lsGet(K_R3)==='1') roundsDone.push('R3');
+
+  return '<div class="layout"><div class="stage"><div class="result-wrap">'
+    +'<section class="card scorecard">'
+      +'<span class="ribbon">FINAL REPORT</span>'
+      +'<p class="lede" style="margin-top:10px;font-weight:800;color:var(--ink2);font-size:12px;letter-spacing:.1em">TOTAL SCORE</p>'
+      +'<p class="bigscore"><b id="bigScore">0</b><span> / 100</span></p>'
+      +'<div class="seal"><span class="se">'+g.emo+'</span><span class="sn">'+g.name+'</span><span class="sr">'+g.rank+' PCO</span></div>'
+      +'<p class="gradeline">'+esc(g.line)+'</p>'
+      +'<div class="breaks">'
+        +'<span class="breakchip '+(st.roundScore.r1>=28?'good':'')+'">R1 '+st.roundScore.r1+'/'+R1_MAX+'</span>'
+        +'<span class="breakchip '+(st.roundScore.r2>=21?'good':'')+'">R2 '+st.roundScore.r2+'/'+R2_MAX+'</span>'
+        +'<span class="breakchip '+(st.roundScore.r3>=21?'good':'')+'">R3 '+st.roundScore.r3+'/'+R3_MAX+'</span>'
+        +(st.comboBonus>0?'<span class="breakchip">🔥 콤보 +'+st.comboBonus+'</span>':'')
+        +(st.bestCombo>=3?'<span class="breakchip">최고 콤보 '+st.bestCombo+'</span>':'')
+      +'</div>'
+    +'</section>'
+    +'<section class="card tipcard"><h3>📌 '+tip.label+' 복습 팁</h3><p>'+esc(tip.text)+'</p></section>'
+    +rankHtml
+    +submitHTML()
+    +'<div class="actions">'
+      +'<button class="btn primary" data-act="again">🔁 다시 도전하기</button>'
+      +'<button class="btn ghost" data-act="home">처음 화면</button>'
+    +'</div>'
+    +'<p class="quiet" style="text-align:center">'+(best!==null?'🏆 최고 기록 '+(lsGet(K_BEST))+'점 · ':'')+'완료 라운드 '+(roundsDone.length?roundsDone.join(' · '):'—')+'</p>'
+  +'</div></div></div>';
+}
+
+/* ================= 레일 ================= */
+function railHTML(){
+  var t='';
+  if(st.teams.length>1){
+    t='<div class="card"><h4>🏁 모둠 점수</h4><div class="railteams">'
+      +st.teams.map(function(team,i){
+        return '<div class="rt '+(i===st.turn?'on':'')+'"><span class="dot"></span><span class="rtn">'+esc(team.name)+'</span><span class="rtv">'+team.score+'점</span></div>';
+      }).join('')+'</div><p class="quiet">지금 차례인 모둠에 불이 켜져요. 맞히면 그 모둠 점수!</p></div>';
+  } else {
+    var best=lsGet(K_BEST);
+    t='<div class="card"><h4>🏆 내 기록</h4><p class="railtxt">최고 점수 <b>'+(best===null?'—':best+'점')+'</b><br>도전 <b>'+(lsGet(K_RUNS)||0)+'회</b></p></div>';
+  }
+  var tips={
+    r1:'R1 · “무엇을 위해 여는가”면 목적, “끝나고 무엇이 달라지는가”면 기대효과.',
+    r2:'R2 · 하루의 뼈대는 오전(등록·개회) → 오후(세션·오찬) → 저녁(폐회·문화).',
+    r3:'R3 · 사람 → 논문 → 홍보 → 현장 순으로 기억하면 쉬워요.'
+  };
+  var key=st.screen==='r1'?'r1':(st.screen==='r3'?'r3':'r2');
+  return t
+    +'<div class="card"><h4>💡 지금 팁</h4><p class="railtxt">'+esc(tips[key])+'</p></div>'
+    +'<div class="card"><h4>🎯 3라운드</h4><div class="checklist">'
+      +'<div><span class="ck">'+(st.roundScore.r1>0?'✅':'○')+'</span>목적·기대효과 & 3단 분류</div>'
+      +'<div><span class="ck">'+(st.r2.phase==='done'||st.roundScore.r2>0?'✅':'○')+'</span>D-DAY 타임테이블</div>'
+      +'<div><span class="ck">'+(st.r3.done?'✅':'○')+'</span>D-10M 실무 타임라인</div>'
+    +'</div></div>'
+    +'<div class="card"><h4>👩‍🏫 진행 팁</h4><p class="railtxt">정답보다 <b>이유</b>를 말하게 하세요. “왜 이 자리예요?”를 한 번씩 물으면 교구가 수업이 됩니다.</p></div>'
+    +'<div style="text-align:center"><button class="btn sm ghost" data-act="home" style="box-shadow:none;border-style:dashed;font-size:11.5px">⟲ 처음으로</button></div>';
+}
+
+/* ================= 인터랙션 ================= */
+function r1Pick(i){
+  if(st.r1.picked>=0) return;
+  var q=R1[st.r1.i];
+  st.r1.picked=i;
+  if(i===q.ans){ award(5); st.roundScore.r1+=5; st.r1.correct++; st.r1.res.push(1); comboUp(); }
+  else { st.r1.res.push(-1); comboBreak(); }
+  render();
+}
+function r1Next(){
+  advanceTurn();
+  if(st.r1.i>=R1.length-1){
+    lsSet(K_R1,'1');
+    st.r2.phase='place';
+    go('r2');
+  } else { st.r1.i++; st.r1.picked=-1; render(); }
+}
+function r2Place(id){
+  var r2=st.r2;
+  if(r2.phase!=='place') return;
+  var slot=r2.slots.length;
+  if(slot>=8) return;
+  var b=byId(R2_BLOCKS,id);
+  if(R2_ORDER[slot]===id){
+    var p=r2.wrong[slot]?2:3;
+    award(p); st.roundScore.r2+=p; comboUp();
+    r2.slots.push(id);
+    r2.pool=r2.pool.filter(function(x){ return x!==id; });
+    r2.hint='✅ '+b.time+' — '+b.name+' 자리예요. (+'+p+')';
+    r2.hintKind='good';
+    advanceTurn();
+    if(r2.slots.length===8){ r2.phase='done'; lsSet(K_R2,'1'); r2.hint=''; }
+  } else {
+    r2.wrong[slot]=true;
+    comboBreak();
+    r2.hint=b.clue;
+    r2.hintKind='bad';
+    advanceTurn();
+  }
+  render();
+}
+function crisisPick(i){
+  if(st.r2.cpick>=0) return;
+  var c=R2_CRISIS[st.r2.ci];
+  st.r2.cpick=i;
+  if(i===c.ans){ award(3); st.roundScore.r2+=3; st.r2.ccorrect++; comboUp(); }
+  else { comboBreak(); }
+  render();
+}
+function crisisNext(){
+  advanceTurn();
+  if(st.r2.ci>=R2_CRISIS.length-1){ go('r3'); }
+  else { st.r2.ci++; st.r2.cpick=-1; render(); }
+}
+function r3Pick(id){
+  if(st.r3.placed[id]) return;
+  st.r3.picked=(st.r3.picked===id?null:id);
+  st.r3.hint='';
+  render();
+  var box=document.getElementById('chooserBox');
+  if(box && st.r3.picked){
+    var r=box.getBoundingClientRect();
+    if(r.top>window.innerHeight-160 || r.bottom<0){
+      try{ box.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
+    }
+  }
+}
+function r3Place(zone){
+  var id=st.r3.picked;
+  if(!id) return;
+  var c=byId(R3_CARDS,id);
+  if(c.z===zone){
+    var p=st.r3.cardWrong[id]?2:3;
+    award(p); st.roundScore.r3+=p; comboUp();
+    st.r3.placed[id]=zone;
+    st.r3.pool=st.r3.pool.filter(function(x){ return x!==id; });
+    st.r3.picked=null;
+    st.r3.hint='✅ '+c.t+' → '+zoneLabel(zone)+' 자리예요. '+c.why;
+    st.r3.hintKind='good';
+    delete st.r3.zoneWrong[id];
+    advanceTurn();
+    if(Object.keys(st.r3.placed).length===8){
+      var perfect=(Object.keys(st.r3.cardWrong).length===0);
+      if(perfect){ st.base+=6; st.roundScore.r3+=6; }
+      st.r3.done=true;
+      lsSet(K_R3,'1');
+      st.r3.hint='';
+    }
+  } else {
+    st.r3.cardWrong[id]=true;
+    st.r3.zoneWrong[id]=zone;
+    comboBreak();
+    st.r3.hint='❌ 그 시기엔 아직이에요. '+c.why+' 다시 골라 보세요.';
+    st.r3.hintKind='bad';
+    advanceTurn();
+  }
+  render();
+}
+function zoneLabel(z){
+  var f=null;
+  R3_ZONES.forEach(function(x){ if(x.id===z) f=x; });
+  return f? f.label : z;
+}
+function finish(){
+  st.total=Math.min(100, st.base+st.comboBonus);
+  var best=Number(lsGet(K_BEST)||0);
+  if(st.total>best) lsSet(K_BEST, st.total);
+  lsSet(K_RUNS, Number(lsGet(K_RUNS)||0)+1);
+  go('result');
+}
+
+/* ================= 후처리(카운트업) ================= */
+function hook(screen){
+  if(screen==='result'){
+    var el=document.getElementById('bigScore');
+    if(!el) return;
+    var target=st.total, t0=null;
+    var reduce=false;
+    try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(reduce){ el.textContent=target; return; }
+    function step(ts){
+      if(!t0) t0=ts;
+      var k=Math.min(1,(ts-t0)/650);
+      el.textContent=Math.round(target*(1-Math.pow(1-k,3)));
+      if(k<1) requestAnimationFrame(step); else el.textContent=target;
+    }
+    requestAnimationFrame(step);
+  }
+}
+
+/* ================= 이벤트 ================= */
+app.addEventListener('input', function(e){
+  var t=e.target;
+  if(t && t.getAttribute){
+    if(t.getAttribute('data-team')!==null){
+      var i=Number(t.getAttribute('data-team'));
+      setup.names[i]=t.value;
+    }
+    var mk=t.getAttribute('data-me');
+    if(mk==='sid'||mk==='name'){ me[mk]=t.value; if(me.err) me.err=''; }
+  }
+});
+app.addEventListener('change', function(e){
+  var t=e.target;
+  if(t && t.getAttribute && t.getAttribute('data-me')==='team'){ me.team=t.value; }
+});
+
+app.addEventListener('click', function(e){
+  var el=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el) return;
+  var act=el.getAttribute('data-act');
+
+  if(act==='start-solo'){
+    newGame('solo',['나']); render(); return;
+  }
+  if(act==='teamcount'){
+    setup.count=Number(el.getAttribute('data-n'));
+    render(); return;
+  }
+  if(act==='start-team'){
+    var names=[];
+    for(var i=0;i<setup.count;i++){
+      var nm=(setup.names[i]||'').trim();
+      names.push(nm||((i+1)+'모둠'));
+    }
+    newGame('team',names); render(); return;
+  }
+  if(act==='r1pick'){ r1Pick(Number(el.getAttribute('data-i'))); return; }
+  if(act==='r1next'){ r1Next(); return; }
+  if(act==='r2place'){ r2Place(el.getAttribute('data-id')); return; }
+  if(act==='r2tocrisis'){ st.r2.phase='crisis'; go('crisis'); return; }
+  if(act==='cpick'){ crisisPick(Number(el.getAttribute('data-i'))); return; }
+  if(act==='cnext'){ crisisNext(); return; }
+  if(act==='r3pick'){ r3Pick(el.getAttribute('data-id')); return; }
+  if(act==='r3place'){ r3Place(el.getAttribute('data-z')); return; }
+  if(act==='r3cancel'){ st.r3.picked=null; render(); return; }
+  if(act==='finish'){ finish(); return; }
+  if(act==='submit'){ submitScore(); return; }
+  if(act==='sent-again'){ me.sent=false; me.err=''; render(); return; }
+  if(act==='again'){
+    var mode=st.mode, names2=st.teams.map(function(t){return t.name;});
+    newGame(mode,names2); render(); return;
+  }
+  if(act==='home'){
+    st=null; prevScreen=''; render(); return;
+  }
+});
+
+/* 시작 */
+render();
+})();
+</script>
+</body>
+</html>
