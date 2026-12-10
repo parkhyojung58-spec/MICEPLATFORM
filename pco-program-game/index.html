@@ -783,7 +783,7 @@ function submitHTML(){
     +'&entry.'+ENTRY.r1+'='+encodeURIComponent(st?st.roundScore.r1:'')
     +'&entry.'+ENTRY.r2+'='+encodeURIComponent(st?st.roundScore.r2:'')
     +'&entry.'+ENTRY.r3+'='+encodeURIComponent(st?st.roundScore.r3:'')
-    +'&entry.'+ENTRY.tip+'='+encodeURIComponent(tip.label+' · '+tip.text);
+    +'&entry.'+ENTRY.tip+'='+encodeURIComponent(tipShort(tip));
   return '<section class="card submitcard">'
     +'<span class="ribbon" style="background:var(--indigo);color:#fff">SUBMIT SCORE</span>'
     +'<h3 style="margin-top:8px">📮 선생님께 점수 제출</h3>'
@@ -798,6 +798,10 @@ function submitHTML(){
     +'<details class="rules"><summary>제출이 안 될 때</summary><p class="quiet">아래 버튼을 누르면 내 점수가 미리 적힌 폼이 열려요. 맨 아래 <b>제출</b>만 누르면 됩니다.</p><a class="btn sm ghost dlink" href="'+pre+'" target="_blank" rel="noopener">폼으로 직접 제출하기</a></details>'
   +'</section>';
 }
+function tipShort(tip){
+  var t=tip.label+' · '+tip.text;
+  return t.length>110 ? t.slice(0,108)+'…' : t;
+}
 function submitScore(){
   var sid=(me.sid||'').trim(), nm=(me.name||'').trim();
   if(!st){ return; }
@@ -808,7 +812,7 @@ function submitScore(){
   var pairs=[[ENTRY.sid,sid],[ENTRY.name,nm],[ENTRY.team,me.team],
     [ENTRY.total,String(st.total)],[ENTRY.r1,String(st.roundScore.r1)],
     [ENTRY.r2,String(st.roundScore.r2)],[ENTRY.r3,String(st.roundScore.r3)],
-    [ENTRY.tip,tip.label+' · '+tip.text]];
+    [ENTRY.tip,tipShort(tip)]];
   var body=pairs.map(function(p){ return 'entry.'+p[0]+'='+encodeURIComponent(p[1]); }).join('&');
   me.sent=true;
   try{
