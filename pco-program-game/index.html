@@ -219,7 +219,8 @@ details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--i
 .slot .snum{opacity:.55}
 .slot .snum{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900;border:1.5px solid var(--ink2);color:var(--ink2)}
 .slot .sempty{font-size:12px;color:var(--ink2);font-weight:700}
-.slot.filled{opacity:1;border:2px solid var(--line);background:var(--surface2);box-shadow:0 2px 0 var(--shadowc);animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
+.slot.filled{opacity:1;border:2px solid var(--line);background:var(--surface2);box-shadow:0 2px 0 var(--shadowc)}
+.slot.filled.just{animation:drop .32s cubic-bezier(.2,1.4,.4,1)}
 .slot.filled .snum{opacity:1;border-color:var(--line);background:var(--mint);color:#04241f}
 .slot.filled .semo{font-size:16px}
 .slot.filled .stx{display:flex;flex-direction:column;line-height:1.25;min-width:0}
@@ -228,6 +229,15 @@ details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--i
 .slot .sok{margin-left:auto;color:var(--okink);font-weight:900}
 .slot.next{border:2px solid var(--indigo);background:var(--selbg)}
 .slot.next .snum{opacity:1;border-color:var(--indigo);color:var(--indigo);animation:pump 1.4s ease infinite}
+.slot{transition:border-color .12s,background .12s,box-shadow .12s,transform .12s}
+.slot .sdrop{margin-left:auto;font-size:10.5px;font-weight:900;color:var(--indigo);border:1.5px dashed var(--indigo);border-radius:999px;padding:2px 8px;white-space:nowrap}
+@media(max-width:520px){.slot .sdrop{display:none}}
+.slot.drop-hover,.track.dnd-over .slot.next{border:2px solid var(--indigo);background:var(--selbg);box-shadow:0 0 0 3px color-mix(in srgb,var(--indigo) 26%,transparent)}
+.slot.drop-hover{transform:scale(1.015)}
+.track.dnd-over{outline:3px dashed color-mix(in srgb,var(--indigo) 70%,transparent);outline-offset:7px;border-radius:14px}
+.slot.next.bad{border-color:var(--noink);background:var(--nobg);box-shadow:0 0 0 3px color-mix(in srgb,var(--noink) 22%,transparent);animation:badshake .42s}
+.slot.next.bad .snum{border-color:var(--noink);color:var(--noink);background:transparent;animation:none}
+@keyframes badshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @keyframes drop{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}
 
 .deck{display:grid;gap:7px;margin-top:12px}
@@ -238,6 +248,12 @@ details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--i
 .deckcard b{min-width:0;overflow-wrap:anywhere}
 .deckcard.shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.deckcard{cursor:grab}
+.deckcard:active{cursor:grabbing}
+.deckcard.dragging{opacity:.45;border-style:dashed;border-color:var(--indigo);box-shadow:none;transform:scale(.98)}
+.deckcard .grip{margin-left:auto;flex:none;color:var(--ink2);opacity:.5;font-size:13px;line-height:1;letter-spacing:-3px;user-select:none;-webkit-user-select:none}
+.deckcard.dragging .grip{opacity:.9}
+.deckcard.sel .grip{opacity:.8}
 .toast{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.5;animation:pop .22s ease}
 .toast.bad{background:var(--nobg);border-color:var(--noink);color:var(--noink)}
 .toast.good{background:var(--okbg);border-color:var(--okink);color:var(--okink)}
@@ -249,6 +265,11 @@ details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--i
 .zone{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--surface2);min-width:0}
 .zone.pickable{cursor:pointer;box-shadow:0 3px 0 var(--shadowc)}
 .zone.pickable:hover{background:var(--selbg)}
+.zone{transition:border-color .12s,background .12s,box-shadow .12s,transform .12s}
+.zone.dnd-ready{border-style:dashed;border-color:color-mix(in srgb,var(--indigo) 65%,var(--line))}
+.zone.drop-hover{border-color:var(--indigo);background:var(--selbg);box-shadow:0 0 0 3px color-mix(in srgb,var(--indigo) 26%,transparent);transform:scale(1.015)}
+.zone.drop-bad{border-color:var(--noink);animation:badshake .42s}
+.zchip.just{animation:pop .26s ease}
 .zone-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
 .zone-h b{font-family:'Jua',sans-serif;font-size:14.5px}
 .zone-h small{color:var(--ink2);font-size:11px;font-weight:700}
@@ -462,8 +483,8 @@ function newGame(mode,names){
     base:0, combo:0, comboBonus:0, bestCombo:0,
     roundScore:{r1:0,r2:0,r3:0},
     r1:{i:0, picked:-1, correct:0, res:[]},
-    r2:{slots:[], pool:shuffle(R2_ORDER), wrong:{}, hint:'', hintKind:'', phase:'place', ci:0, cpick:-1, ccorrect:0},
-    r3:{pool:shuffle(R3_CARDS.map(function(c){return c.id;})), picked:null, zoneWrong:{}, cardWrong:{}, placed:{}, hint:'', hintKind:'', done:false},
+    r2:{slots:[], pool:shuffle(R2_ORDER), wrong:{}, hint:'', hintKind:'', phase:'place', ci:0, cpick:-1, ccorrect:0, lastPlaced:null, flashId:'', flashSlot:-1},
+    r3:{pool:shuffle(R3_CARDS.map(function(c){return c.id;})), picked:null, zoneWrong:{}, cardWrong:{}, placed:{}, hint:'', hintKind:'', done:false, lastPlaced:null, flashZone:null},
     total:0
   };
   me.sent=false; me.sending=false; me.dup=false; me.err=''; me.submissionId=makeSubmissionId();
@@ -661,17 +682,17 @@ function r2HTML(){
     var id=r2.slots[i];
     if(id){
       var b=byId(R2_BLOCKS,id);
-      track+='<div class="slot filled"><span class="snum">'+(i+1)+'</span><span class="semo">'+b.emo+'</span>'
+      track+='<div class="slot filled'+(r2.lastPlaced===id?' just':'')+'" data-dropzone="r2" data-slot="'+i+'"><span class="snum">'+(i+1)+'</span><span class="semo">'+b.emo+'</span>'
         +'<div class="stx"><b>'+esc(b.name)+'</b><small>'+b.time+'</small></div><span class="sok">✓</span></div>';
     } else if(i===r2.slots.length){
-      track+='<div class="slot next"><span class="snum">'+(i+1)+'</span><span class="sempty">이 자리에 다음 블록을 놓아요</span></div>';
+      track+='<div class="slot next'+(r2.flashSlot===i?' bad':'')+'" data-dropzone="r2" data-slot="'+i+'"><span class="snum">'+(i+1)+'</span><span class="sempty">이 자리에 다음 블록을 놓아요</span><span class="sdrop">여기에 놓기</span></div>';
     } else {
-      track+='<div class="slot"><span class="snum">'+(i+1)+'</span><span class="sempty">—</span></div>';
+      track+='<div class="slot" data-dropzone="r2" data-slot="'+i+'"><span class="snum">'+(i+1)+'</span><span class="sempty">—</span></div>';
     }
   }
   var deck=r2.pool.map(function(id,i){
     var b=byId(R2_BLOCKS,id);
-    return '<button class="deckcard" data-act="r2place" data-id="'+id+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+b.emo+'</span><b>'+esc(b.name)+'</b></button>';
+    return '<button class="deckcard'+(r2.flashId===id?' shake':'')+'" draggable="true" data-drag="r2" data-act="r2place" data-id="'+id+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+b.emo+'</span><b>'+esc(b.name)+'</b><span class="grip" aria-hidden="true">⋮⋮</span></button>';
   }).join('');
   var toast='';
   if(r2.hint){ toast='<div class="toast '+r2.hintKind+'"><span class="tl">'+(r2.hintKind==='good'?'배치 완료':'힌트')+'</span>'+esc(r2.hint)+'</div>'; }
@@ -690,14 +711,15 @@ function r2HTML(){
       +'<span class="pill">'+r2.slots.length+' / 8</span>'
     +'</section>'
     +'<div class="stagegrid">'
-    +'<article class="card mission">'
-      +'<p class="ask" style="margin-bottom:6px">카드를 <b>오전 → 오후 → 저녁</b> 순서대로 탭해 아래 칸에 쌓아 보세요. 틀리면 힌트가 나와요.</p>'
-      +'<div class="track">'+track+'</div>'
+    +'<article class="card mission" data-dropzone="r2">'
+      +'<p class="ask" style="margin-bottom:6px">블록을 타임테이블 칸으로 <b>드래그</b>하거나 <b>클릭</b>(숫자 1~8)해 <b>오전 → 오후 → 저녁</b> 순서대로 놓아 보세요. 틀리면 힌트가 나와요.</p>'
+      +'<div class="track" data-dropzone="r2">'+track+'</div>'
     +'</article>'
     +'<div class="card tint">'
       +'<p class="ask" style="margin-bottom:8px">🗂️ 남은 블록 <span class="pill" style="margin-left:4px">'+r2.pool.length+'장</span></p>'
+      +'<p class="hintline" style="margin-bottom:8px">카드를 타임테이블로 끌어다 놓거나, 카드를 클릭해 보세요.</p>'
       +'<div class="deck">'+deck+'</div>'
-      +'<p class="keyhint">⌨️ 숫자 1~8 로 카드 선택 · 틀려도 힌트가 나와요</p>'
+      +'<p class="keyhint">🖱️ 드래그 또는 숫자 1~8 로 카드 선택 · 틀려도 힌트가 나와요</p>'
       +toast
     +'</div>'
     +'</div>';
@@ -734,17 +756,17 @@ function r3HTML(){
   var deck=r3.pool.map(function(id,i){
     var c=byId(R3_CARDS,id);
     var sel=(r3.picked===id);
-    return '<button class="deckcard '+(sel?'sel':'')+'" data-act="r3pick" data-id="'+id+'" style="'+(sel?'background:var(--selbg);border-color:var(--indigo)':'')+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+c.emo+'</span><b>'+esc(c.t)+'</b></button>';
+    return '<button class="deckcard '+(sel?'sel':'')+'" draggable="true" data-drag="r3" data-act="r3pick" data-id="'+id+'" style="'+(sel?'background:var(--selbg);border-color:var(--indigo)':'')+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+c.emo+'</span><b>'+esc(c.t)+'</b><span class="grip" aria-hidden="true">⋮⋮</span></button>';
   }).join('');
 
   var zoneHTML=R3_ZONES.map(function(z){
     var items=R3_CARDS.filter(function(c){ return r3.placed[c.id]===z.id; }).map(function(c){
-      return '<span class="zchip">'+c.emo+' '+esc(c.t)+'</span>';
+      return '<span class="zchip'+(r3.lastPlaced===c.id?' just':'')+'">'+c.emo+' '+esc(c.t)+'</span>';
     }).join('');
     var wrongs=R3_CARDS.filter(function(c){ return r3.zoneWrong[c.id]===z.id; }).map(function(c){
       return '<span class="zchip wrongmark">'+esc(c.t)+'</span>';
     }).join('');
-    return '<div class="zone"><div class="zone-h"><b>'+esc(z.label)+'</b><small>'+esc(z.sub)+'</small></div>'
+    return '<div class="zone'+(r3.flashZone===z.id?' drop-bad':'')+'" data-dropzone="r3" data-zone="'+z.id+'"><div class="zone-h"><b>'+esc(z.label)+'</b><small>'+esc(z.sub)+'</small></div>'
       +'<div class="zone-items">'+(items||wrongs?items+wrongs:'<span class="zchip" style="opacity:.55;border-style:dashed">아직 비어 있어요</span>')+'</div></div>';
   }).join('');
 
@@ -758,7 +780,7 @@ function r3HTML(){
         }).join('')+'</div>'
       +'<button class="btn sm ghost" data-act="r3cancel">카드 다시 고르기</button></div>';
   } else {
-    chooser='<div class="chooser" id="chooserBox"><p class="hintline">👇 아래 카드에서 하나를 골라 주세요. 고르면 시기 버튼이 나타나요.</p></div>';
+    chooser='<div class="chooser" id="chooserBox"><p class="hintline">👇 카드를 시기 칸으로 드래그하거나, 아래 카드를 골라 시기 버튼을 누르세요.</p></div>';
   }
 
   var toast='';
@@ -779,13 +801,13 @@ function r3HTML(){
     +'</section>'
     +'<div class="stagegrid">'
     +'<article class="card mission">'
-      +'<p class="ask" style="margin-bottom:8px">실무 카드 8장을 알맞은 <b>시기</b>에 꽂으세요. 카드를 탭 → 시기 버튼 탭!</p>'
+      +'<p class="ask" style="margin-bottom:8px">실무 카드 8장을 알맞은 <b>시기</b>에 꽂으세요. 카드를 <b>드래그</b>해 시기 칸에 놓거나, 카드를 클릭 → 시기 버튼을 누르세요!</p>'
       +chooser
       +'<div class="deck" style="margin-top:10px">'+deck+'</div>'
       +'<p class="keyhint">⌨️ 숫자 1~8 로 카드 선택 → 숫자 1~4 로 시기 선택 · Esc 다시 고르기</p>'
       +toast
     +'</article>'
-    +'<div class="card tint"><p class="ask" style="margin-bottom:6px">🗓️ 시기별 보드</p><div class="zones">'+zoneHTML+'</div></div>'
+    +'<div class="card tint"><p class="ask" style="margin-bottom:6px">🗓️ 시기별 보드 <span class="hintline" style="font-weight:700">· 카드를 여기로 드래그!</span></p><div class="zones">'+zoneHTML+'</div></div>'
     +'</div>';
 }
 
@@ -985,18 +1007,24 @@ function r1Next(){
     go('r2');
   } else { st.r1.i++; st.r1.picked=-1; render(); }
 }
-function r2Place(id){
+function r2Place(id, viaDrop, dropSlotIdx){
   var r2=st.r2;
   if(r2.phase!=='place') return;
   var slot=r2.slots.length;
   if(slot>=8) return;
   var b=byId(R2_BLOCKS,id);
+  if(!b) return;
+  r2.flashId=''; r2.flashSlot=-1;
   if(R2_ORDER[slot]===id){
     var p=r2.wrong[slot]?2:3;
     award(p); st.roundScore.r2+=p; comboUp();
     r2.slots.push(id);
+    r2.lastPlaced=id;
     r2.pool=r2.pool.filter(function(x){ return x!==id; });
     r2.hint='✅ '+b.time+' — '+b.name+' 자리예요. (+'+p+')';
+    if(viaDrop && dropSlotIdx>=0 && dropSlotIdx!==slot){
+      r2.hint+=' '+(slot+1)+'번 자리에 차례대로 들어갔어요!';
+    }
     r2.hintKind='good';
     advanceTurn();
     if(r2.slots.length===8){ r2.phase='done'; lsSet(K_R2,'1'); r2.hint=''; }
@@ -1004,7 +1032,11 @@ function r2Place(id){
     r2.wrong[slot]=true;
     comboBreak();
     r2.hint=b.clue;
+    if(viaDrop && dropSlotIdx>=0 && dropSlotIdx!==slot){
+      r2.hint+=' 지금은 '+(slot+1)+'번 자리에 놓을 차례예요.';
+    }
     r2.hintKind='bad';
+    r2.flashId=id; r2.flashSlot=slot;
     advanceTurn();
   }
   render();
@@ -1026,6 +1058,8 @@ function r3Pick(id){
   if(st.r3.placed[id]) return;
   st.r3.picked=(st.r3.picked===id?null:id);
   st.r3.hint='';
+  st.r3.flashZone=null;
+  st.r3.lastPlaced=null;
   render();
   var box=document.getElementById('chooserBox');
   if(box && st.r3.picked){
@@ -1038,30 +1072,42 @@ function r3Pick(id){
 function r3Place(zone){
   var id=st.r3.picked;
   if(!id) return;
+  r3PlaceId(id, zone, false);
+}
+function r3PlaceId(id, zone, viaDrop){
+  var r3=st.r3;
+  if(!id || r3.done || r3.placed[id]) return;
   var c=byId(R3_CARDS,id);
+  if(!c) return;
+  if(r3.picked!==id) r3.picked=id;
+  r3.flashZone=null;
   if(c.z===zone){
-    var p=st.r3.cardWrong[id]?2:3;
+    var p=r3.cardWrong[id]?2:3;
     award(p); st.roundScore.r3+=p; comboUp();
-    st.r3.placed[id]=zone;
-    st.r3.pool=st.r3.pool.filter(function(x){ return x!==id; });
-    st.r3.picked=null;
-    st.r3.hint='✅ '+c.t+' → '+zoneLabel(zone)+' 자리예요. '+c.why;
-    st.r3.hintKind='good';
-    delete st.r3.zoneWrong[id];
+    r3.placed[id]=zone;
+    r3.pool=r3.pool.filter(function(x){ return x!==id; });
+    r3.picked=null;
+    r3.lastPlaced=id;
+    r3.hint='✅ '+c.t+' → '+zoneLabel(zone)+' 자리예요. '+c.why;
+    if(viaDrop) r3.hint+=' (드래그로 꽂았어요!)';
+    r3.hintKind='good';
+    delete r3.zoneWrong[id];
     advanceTurn();
-    if(Object.keys(st.r3.placed).length===8){
-      var perfect=(Object.keys(st.r3.cardWrong).length===0);
+    if(Object.keys(r3.placed).length===8){
+      var perfect=(Object.keys(r3.cardWrong).length===0);
       if(perfect){ st.base+=6; st.roundScore.r3+=6; }
-      st.r3.done=true;
+      r3.done=true;
       lsSet(K_R3,'1');
-      st.r3.hint='';
+      r3.hint='';
     }
   } else {
-    st.r3.cardWrong[id]=true;
-    st.r3.zoneWrong[id]=zone;
+    r3.cardWrong[id]=true;
+    r3.zoneWrong[id]=zone;
+    r3.flashZone=zone;
+    r3.lastPlaced=null;
     comboBreak();
-    st.r3.hint='❌ 그 시기엔 아직이에요. '+c.why+' 다시 골라 보세요.';
-    st.r3.hintKind='bad';
+    r3.hint='❌ 그 시기엔 아직이에요. '+c.why+' 다시 골라 보세요.';
+    r3.hintKind='bad';
     advanceTurn();
   }
   render();
@@ -1115,7 +1161,91 @@ app.addEventListener('change', function(e){
   if(t && t.getAttribute && t.getAttribute('data-me')==='team'){ me.team=t.value; }
 });
 
+/* ================= 드래그 앤 드롭 (PC 마우스 · R2 타임테이블 / R3 시기 보드) ================= */
+var dnd={id:null, type:null, hover:null};
+var lastDragEnd=0;
+function dndZoneOf(t){ return (t && t.closest)? t.closest('[data-dropzone]') : null; }
+function dndSetHover(el){
+  if(dnd.hover===el) return;
+  if(dnd.hover) dnd.hover.classList.remove('drop-hover');
+  dnd.hover=el;
+  if(el) el.classList.add('drop-hover');
+}
+function dndCleanup(){
+  if(dnd.hover) dnd.hover.classList.remove('drop-hover');
+  dnd.hover=null; dnd.id=null; dnd.type=null;
+  var els=app.querySelectorAll('.dragging,.drop-hover,.dnd-over,.dnd-ready');
+  for(var i=0;i<els.length;i++){ els[i].classList.remove('dragging','drop-hover','dnd-over','dnd-ready'); }
+}
+app.addEventListener('dragstart', function(e){
+  var card=(e.target && e.target.closest)? e.target.closest('.deckcard[draggable="true"]'):null;
+  if(!card) return;
+  if(!st){ e.preventDefault(); return; }
+  var kind=card.getAttribute('data-drag');
+  if(kind==='r2' && (st.screen!=='r2' || st.r2.phase!=='place')){ e.preventDefault(); return; }
+  if(kind==='r3' && (st.screen!=='r3' || st.r3.done)){ e.preventDefault(); return; }
+  dnd.id=card.getAttribute('data-id'); dnd.type=kind; dnd.hover=null;
+  card.classList.add('dragging');
+  try{
+    e.dataTransfer.effectAllowed='move';
+    e.dataTransfer.setData('text/plain', dnd.id);
+  }catch(err){}
+  if(kind==='r2'){
+    var tr=app.querySelector('.track');
+    if(tr) tr.classList.add('dnd-over');
+  } else if(kind==='r3'){
+    var zs=app.querySelectorAll('.zone');
+    for(var i=0;i<zs.length;i++) zs[i].classList.add('dnd-ready');
+  }
+});
+app.addEventListener('dragover', function(e){
+  if(!dnd.type || !st) return;
+  var z=dndZoneOf(e.target);
+  if(!z) return;
+  var k=z.getAttribute('data-dropzone');
+  if((dnd.type==='r2' && k==='r2') || (dnd.type==='r3' && k==='r3')){
+    e.preventDefault();
+    try{ e.dataTransfer.dropEffect='move'; }catch(err){}
+    dndSetHover(z);
+  }
+});
+app.addEventListener('dragleave', function(e){
+  if(!dnd.type) return;
+  var z=dndZoneOf(e.target);
+  if(!z) return;
+  var to=e.relatedTarget;
+  if(to && z.contains(to)) return;
+  if(dnd.hover===z) dndSetHover(null);
+});
+app.addEventListener('drop', function(e){
+  if(!dnd.type || !st) return;
+  var z=dndZoneOf(e.target);
+  if(!z) return;
+  var k=z.getAttribute('data-dropzone');
+  if(dnd.type==='r2' && k==='r2'){
+    e.preventDefault();
+    var id=dnd.id, sAttr=z.getAttribute('data-slot');
+    var sIdx=(sAttr===null||sAttr==='')? -1 : Number(sAttr);
+    dndCleanup();
+    lastDragEnd=Date.now();
+    if(id && st.screen==='r2' && st.r2.phase==='place') r2Place(id, true, sIdx);
+    return;
+  }
+  if(dnd.type==='r3' && k==='r3'){
+    e.preventDefault();
+    var id3=dnd.id, zid=z.getAttribute('data-zone');
+    dndCleanup();
+    lastDragEnd=Date.now();
+    if(id3 && zid && st.screen==='r3' && !st.r3.done) r3PlaceId(id3, zid, true);
+  }
+});
+app.addEventListener('dragend', function(){
+  if(dnd.type || dnd.hover){ dndCleanup(); }
+  lastDragEnd=Date.now();
+});
+
 app.addEventListener('click', function(e){
+  if(Date.now()-lastDragEnd<150) return; /* 드래그 직후 브라우저가 보내는 잔여 클릭 무시 */
   var el=e.target.closest?e.target.closest('[data-act]'):null;
   if(!el) return;
   var act=el.getAttribute('data-act');
