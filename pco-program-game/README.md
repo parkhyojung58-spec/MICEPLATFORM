@@ -1,12 +1,18 @@
 # PCO 루키 챌린지 · 회의 프로그램 설계
 
 여수정보과학고등학교 1학년 40명(8모둠) 「컨벤션기획사 2급」 수업에서 쓰는 웹 게임입니다.
-학생이 카카오톡으로 링크를 열어 3개 라운드를 풀고, 결과 화면에서 **학번·이름·모둠**을 적으면
-점수가 Google Form으로 자동 제출됩니다.
+학생이 카카오톡·PC 브라우저로 링크를 열어 3개 라운드를 풀고, 결과 화면에서 **학번·이름·모둠**을 적으면
+점수가 **구글 시트 탭 `게임결과_자동기록`**에 자동으로 기록됩니다(Apps Script 웹앱).
 
-- 게임 주소: https://parkhyojung58-spec.github.io/pco-program-game/
-- 점수 취합: Google Form `PCO 루키 챌린지 점수 제출 · 여수정보과학고 1학년`
-  (응답 → `build/pco-game/sync_form_to_sheet.py`로 Google Sheets 정리)
+- 게임 주소: https://parkhyojung58-spec.github.io/MICEPLATFORM/pco-program-game/
+- 단축 주소: https://tinyurl.com/pcogame2027
+- 점수 시트: `PCO 루키 챌린지 점수 취합 (여수정보과학고 40명)` —
+  새 탭 `게임결과_자동기록` (기존 폼 응답 정리 탭 `시트1`은 그대로 보존)
+- 자동 기록 웹앱(Apps Script, 프로젝트 `PCO 루키 챌린지 게임 점수 저장 (2027)`):
+  `SHEET_API` 상수(`index.html` 상단)에 `/exec` 주소가 들어 있습니다.
+  - `doGet` → 저장소 상태 JSON, `doPost` → 결과 JSON 한 줄 기록
+  - 제출ID(`submissionId`)로 6시간 중복 방지, KST 시각 기록, 수식 주입 방지, 헤더 자동 생성
+  - 실패 시 화면에 오류 안내 + 재시도, 계속 실패하면 비상용 Google Form 링크 제공
 
 ## 라운드
 
@@ -16,11 +22,19 @@
 | R2 | D-DAY 타임테이블 퍼즐 + 돌발 미션 2개 | 30 |
 | R3 | D-10M ~ D-DAY 실무 타임라인 (카드 8장) | 30 |
 
+## PC(넓은 화면) 최적화
+
+- 1280px~1920px 데스크톱에서 본문 최대 폭 1240px, 우측 보조 레일 유지
+- R1·돌발 미션 선택지 2열 그리드, R2는 타임테이블(왼쪽)+남은 블록(오른쪽) 2열, R3는 카드/시기 보드 2열
+- 키보드 조작: 숫자 `1~8` 선택, `Enter`/`Space` 다음 단계, R3 `Esc` 카드 다시 고르기, 결과 화면 `Enter` 제출
+- 포커스 링(`:focus-visible`), 마우스 hover 피드백
+- 920px 미만 모바일·태블릿 레이아웃은 기존 그대로 유지
+
 ## 파일
 
 - `index.html` — 게임 전체(단일 파일, 외부 라이브러리 없음)
 - `og.png`, `icon.png` — 카톡 공유 미리보기 이미지
-- 원본(피클 미니앱): `miniapps/pco-program-game/index.html`
+- Apps Script 코드 사본: `work/pco_game_20270101/apps_script/Code.gs` (작업 워크스페이스)
 
 ## 교구
 

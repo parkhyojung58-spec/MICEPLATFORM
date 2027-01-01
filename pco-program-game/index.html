@@ -24,6 +24,7 @@
   --nobg:#FFE0DB; --noink:#C6392C;
   --dot:rgba(36,28,60,.10);
   --selbg:#EFEBFF;
+  --maxw:1040px;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -77,7 +78,7 @@ small{font-size:12.5px}
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
 @supports not (background:color-mix(in srgb,red,blue)){ .top{background:var(--bg)} }
-.top-in{max-width:1040px;margin:0 auto;padding:10px 16px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top-in{max-width:var(--maxw);margin:0 auto;padding:10px 16px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow:hidden}
 .brandmark{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:17px;border:2px solid var(--line);border-radius:11px;background:var(--amber);box-shadow:0 3px 0 var(--line)}
 .brandtx{min-width:0;display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
@@ -90,13 +91,13 @@ small{font-size:12.5px}
 .chip-combo.on{opacity:1;background:var(--amber);color:var(--ink);animation:pump .35s ease}
 .chip-combo.on b{color:var(--ink)}
 @keyframes pump{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
-.prog{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px}
+.prog{max-width:var(--maxw);margin:0 auto;padding:0 16px 8px;display:flex;gap:6px}
 .pstep{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink2);padding:4px 8px;border-radius:9px;border:1.5px solid transparent;overflow:hidden}
 .pstep i{font-style:normal;font-weight:800;font-size:10.5px}
 .pstep span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pstep.on{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 2px 0 var(--shadowc)}
 .pstep.done{color:var(--okink);background:var(--okbg)}
-.teamstrip{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.teamstrip{max-width:var(--maxw);margin:0 auto;padding:0 16px 8px;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
 .teamstrip::-webkit-scrollbar{display:none}
 .tchip{flex:none;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:700}
 .tchip b{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -105,7 +106,7 @@ small{font-size:12.5px}
 .tchip.on b,.tchip.on span{color:#fff}
 
 /* ---------- layout ---------- */
-.layout{max-width:1040px;margin:0 auto;padding:14px 16px calc(34px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.layout{max-width:var(--maxw);margin:0 auto;padding:14px 16px calc(34px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .stage{min-width:0;display:grid;gap:12px}
 .rail{display:none;min-width:0}
 .stagefoot{display:flex;justify-content:center;padding:2px 0 6px}
@@ -305,6 +306,40 @@ details.rules ul{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--i
 .checklist .ck{color:var(--okink)}
 .quiet{font-size:11px;color:var(--ink2);opacity:.8;margin:8px 0 0;line-height:1.5}
 
+
+/* ---------- PC 넓은 화면 최적화 (1280~1920 · 마우스/키보드) ---------- */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.kbd{display:none}
+.keyhint{display:none;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink2)}
+@media(hover:hover) and (pointer:fine){
+  .opt:hover:not([disabled]){background:var(--selbg)}
+  .deckcard:hover{background:var(--selbg)}
+  .zbtn:hover{background:var(--selbg)}
+  .tcount button:hover{background:var(--selbg)}
+  .btn:hover{filter:brightness(.96)}
+}
+@media (min-width:1100px){
+  :root{--maxw:1240px}
+  h2.display{font-size:36px}
+  .lede{font-size:15.5px}
+  .card{padding:20px}
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opts .opt:last-child:nth-child(odd){grid-column:1 / -1}
+  .opt{font-size:15px;padding:13px 15px;min-height:58px}
+  .opt .mark{width:28px;height:28px;font-size:12.5px}
+  .casequote{font-size:17px;padding:14px 16px}
+  .stagegrid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:12px;align-items:start}
+  .stagegrid>.card{margin:0;min-width:0}
+  .deck{grid-template-columns:1fr 1fr}
+  .deckcard{padding:11px 12px;font-size:13.5px}
+  .kbd{display:inline-grid;place-items:center;flex:none;min-width:20px;height:20px;padding:0 5px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface2);font-size:10.5px;font-weight:900;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .keyhint{display:block}
+  .layout.layout-result{grid-template-columns:minmax(0,1fr);max-width:980px}
+  .result-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);display:grid;gap:12px;align-items:start}
+  .result-wrap>.scorecard,.result-wrap>.rank,.result-wrap>.actions,.result-wrap>.quiet{grid-column:1 / -1}
+  .bigscore{font-size:82px}
+}
+
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
 }
@@ -322,12 +357,17 @@ function lsGet(k){ try{ var v=localStorage.getItem(k); return v===null?null:v; }
 function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
-/* ================= 제출(구글 폼) 설정 ================= */
-/* 폼: PCO 루키 챌린지 점수 제출 · 여수정보과학고 1학년 */
-var FORM_POST='https://docs.google.com/forms/d/e/1FAIpQLSfcyIRmlytXZkaHAL02f1tsGdgqnm-_0AQf3zvZZJ-DdfZ65Q/formResponse';
+/* ================= 제출(구글 시트 자동 기록 · Apps Script 웹앱) ================= */
+/* 게임 결과를 시트 탭 `게임결과_자동기록`에 한 줄씩 자동 저장합니다. */
+var SHEET_API='https://script.google.com/macros/s/AKfycbzjp0m-C5i2JDGFR9TvJlTKAa_4KZyXdtwnWozddu1gK9j8T1pmkgaeYKZG2yUivqowEA/exec';
+/* 비상용: 시트 자동 저장이 안 될 때 학생이 직접 열 수 있는 구글 폼(기존 방식) */
 var FORM_VIEW='https://docs.google.com/forms/d/e/1FAIpQLSfcyIRmlytXZkaHAL02f1tsGdgqnm-_0AQf3zvZZJ-DdfZ65Q/viewform';
 var ENTRY={sid:'1590997885',name:'1725915654',team:'398441243',total:'1924935326',r1:'2142283788',r2:'206385702',r3:'1683054929',tip:'1384988365'};
-var me={sid:'',name:'',team:'1모둠',sent:false,err:''};
+var me={sid:'',name:'',team:'1모둠',sent:false,sending:false,dup:false,err:'',submissionId:''};
+function makeSubmissionId(){
+  try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+  return 'pco-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
 
 /* ================= 1라운드 카드 ================= */
 var OPTS_KIND=['개최 목적','기대효과'];
@@ -426,6 +466,7 @@ function newGame(mode,names){
     r3:{pool:shuffle(R3_CARDS.map(function(c){return c.id;})), picked:null, zoneWrong:{}, cardWrong:{}, placed:{}, hint:'', hintKind:'', done:false},
     total:0
   };
+  me.sent=false; me.sending=false; me.dup=false; me.err=''; me.submissionId=makeSubmissionId();
 }
 
 /* ================= 점수 ================= */
@@ -518,13 +559,13 @@ function introHTML(){
   for(var i=0;i<setup.count;i++){
     tn+='<label>팀'+(i+1)+'<input type="text" data-team="'+i+'" maxlength="10" value="'+esc(setup.names[i])+'" placeholder="'+(i+1)+'모둠"></label>';
   }
-  return '<div class="layout" style="grid-template-columns:1fr;max-width:760px">'
+  return '<div class="layout" style="grid-template-columns:1fr;max-width:960px">'
    +'<div class="stage">'
     +'<section class="card hero">'
       +'<span class="ribbon">MISSION BRIEF</span>'
       +'<h2 class="display">신입 PCO, 첫 출근!</h2>'
       +'<span class="heroclass">여수정보과학고 1학년 · 8모둠 수업용</span>'
-      +'<p class="lede">2027 여수 해양·AI 청소년 포럼을 준비하는 <b>신입 PCO</b>가 되었어요. 3개의 라운드를 통과하며 <b>회의 프로그램 설계</b>의 감을 잡아 보세요. 카드를 넘기고, 시간표를 짜고, D-10M 타임라인을 꽂으면 끝! 마지막에 학번·이름을 적으면 점수가 선생님께 자동으로 갑니다.</p>'
+      +'<p class="lede">2027 여수 해양·AI 청소년 포럼을 준비하는 <b>신입 PCO</b>가 되었어요. 3개의 라운드를 통과하며 <b>회의 프로그램 설계</b>의 감을 잡아 보세요. 카드를 넘기고, 시간표를 짜고, D-10M 타임라인을 꽂으면 끝! 마지막에 학번·이름을 적으면 점수가 선생님 구글 시트에 자동으로 기록됩니다.</p>'
       +'<ul class="roundlist">'
         +'<li><span class="rn">R1</span><div><b>목적 vs 기대효과 · 3단 분류</b><small>카드 8장 · 정답마다 한 줄 해설</small></div></li>'
         +'<li><span class="rn">R2</span><div><b>D-DAY 타임테이블 퍼즐</b><small>8개 블록 줄 세우기 + 돌발 미션 2개</small></div></li>'
@@ -602,6 +643,7 @@ function r1HTML(){
       +'</div>'
       +'<p class="casequote">'+esc(q.q)+'</p>'
       +'<p class="ask">'+esc(q.ask)+'</p>'
+      +'<p class="keyhint">⌨️ 숫자 1~'+q.opts.length+' 로 고르고, Enter로 다음 카드!</p>'
       +'<div class="opts">'+opts+'</div>'
     +'</article>'
     +fb;
@@ -627,9 +669,9 @@ function r2HTML(){
       track+='<div class="slot"><span class="snum">'+(i+1)+'</span><span class="sempty">—</span></div>';
     }
   }
-  var deck=r2.pool.map(function(id){
+  var deck=r2.pool.map(function(id,i){
     var b=byId(R2_BLOCKS,id);
-    return '<button class="deckcard" data-act="r2place" data-id="'+id+'"><span class="demo">'+b.emo+'</span><b>'+esc(b.name)+'</b></button>';
+    return '<button class="deckcard" data-act="r2place" data-id="'+id+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+b.emo+'</span><b>'+esc(b.name)+'</b></button>';
   }).join('');
   var toast='';
   if(r2.hint){ toast='<div class="toast '+r2.hintKind+'"><span class="tl">'+(r2.hintKind==='good'?'배치 완료':'힌트')+'</span>'+esc(r2.hint)+'</div>'; }
@@ -639,22 +681,25 @@ function r2HTML(){
       +'<article class="card mission"><p class="ask">🕒 완성된 하루</p><div class="track">'+track+'</div>'
       +'<div class="fb ok" style="margin-top:12px"><p class="fb-head">🎉 타임테이블 완성!</p>'
       +'<p class="fb-why">등록 → 개회식 → 커피 브레이크 → 분과회의 → 오찬 → 패널토론 → 폐회식 → 문화투어. 오전·오후·저녁 흐름이 살아 있어요. 이제 돌발 미션이 기다립니다.</p>'
-      +'<div class="fb-act"><button class="btn primary" data-act="r2tocrisis">돌발 미션 시작 →</button></div></div></article>';
+      +'<div class="fb-act"><button class="btn primary" data-act="r2tocrisis">돌발 미션 시작 →</button></div></div>'
+      +'<p class="keyhint">⌨️ Enter 로 돌발 미션 시작!</p></article>';
   }
 
   return '<section class="roundbar">'
       +'<div class="rtag"><span class="badge-r">ROUND 2</span><b>타임테이블 퍼즐</b></div>'
       +'<span class="pill">'+r2.slots.length+' / 8</span>'
     +'</section>'
+    +'<div class="stagegrid">'
     +'<article class="card mission">'
       +'<p class="ask" style="margin-bottom:6px">카드를 <b>오전 → 오후 → 저녁</b> 순서대로 탭해 아래 칸에 쌓아 보세요. 틀리면 힌트가 나와요.</p>'
       +'<div class="track">'+track+'</div>'
-      +(r2.slots.length===0?'':'')
     +'</article>'
     +'<div class="card tint">'
       +'<p class="ask" style="margin-bottom:8px">🗂️ 남은 블록 <span class="pill" style="margin-left:4px">'+r2.pool.length+'장</span></p>'
       +'<div class="deck">'+deck+'</div>'
+      +'<p class="keyhint">⌨️ 숫자 1~8 로 카드 선택 · 틀려도 힌트가 나와요</p>'
       +toast
+    +'</div>'
     +'</div>';
 }
 
@@ -678,6 +723,7 @@ function crisisHTML(){
       +'<span class="qidx">'+(st.teams.length>1?'🎯 '+esc(st.teams[st.turn].name):'긴급')+'</span></div>'
       +'<p class="casequote" style="border-left-color:var(--coral)">'+esc(c.q)+'</p>'
       +'<p class="ask">어떻게 대응할까요?</p>'
+      +'<p class="keyhint">⌨️ 숫자 1~'+c.opts.length+' 로 고르고, Enter로 다음!</p>'
       +'<div class="opts">'+opts+'</div>'
     +'</article>'+fb;
 }
@@ -685,10 +731,10 @@ function crisisHTML(){
 /* ================= R3 ================= */
 function r3HTML(){
   var r3=st.r3;
-  var deck=r3.pool.map(function(id){
+  var deck=r3.pool.map(function(id,i){
     var c=byId(R3_CARDS,id);
     var sel=(r3.picked===id);
-    return '<button class="deckcard '+(sel?'sel':'')+'" data-act="r3pick" data-id="'+id+'" style="'+(sel?'background:var(--selbg);border-color:var(--indigo)':'')+'"><span class="demo">'+c.emo+'</span><b>'+esc(c.t)+'</b></button>';
+    return '<button class="deckcard '+(sel?'sel':'')+'" data-act="r3pick" data-id="'+id+'" style="'+(sel?'background:var(--selbg);border-color:var(--indigo)':'')+'"><span class="kbd">'+(i+1)+'</span><span class="demo">'+c.emo+'</span><b>'+esc(c.t)+'</b></button>';
   }).join('');
 
   var zoneHTML=R3_ZONES.map(function(z){
@@ -707,8 +753,8 @@ function r3HTML(){
     var pc=byId(R3_CARDS,r3.picked);
     chooser='<div class="chooser" id="chooserBox"><div class="picked"><span>'+pc.emo+'</span><span>'+esc(pc.t)+'</span></div>'
       +'<p class="hintline">이 카드를 어느 시기에 꽂을까요?</p>'
-      +'<div class="zbtns">'+R3_ZONES.map(function(z){
-          return '<button class="zbtn" data-act="r3place" data-z="'+z.id+'">'+esc(z.label)+'</button>';
+      +'<div class="zbtns">'+R3_ZONES.map(function(z,zi){
+          return '<button class="zbtn" data-act="r3place" data-z="'+z.id+'"><span class="kbd">'+(zi+1)+'</span> '+esc(z.label)+'</button>';
         }).join('')+'</div>'
       +'<button class="btn sm ghost" data-act="r3cancel">카드 다시 고르기</button></div>';
   } else {
@@ -723,20 +769,24 @@ function r3HTML(){
       +'<article class="card mission"><p class="ask">🗓️ 완성된 타임라인</p><div class="zones">'+zoneHTML+'</div>'
       +'<div class="fb ok" style="margin-top:12px"><p class="fb-head">🏆 3라운드 모두 통과!</p>'
       +'<p class="fb-why">먼저 사람(연사·대관·초록), 다음 종이(심사·발표자·초록집), 그다음 알리기(식음료·기자설명회), 마지막 현장(리허설·등록). 이 순서가 PCO의 기본 리듬이에요.</p>'
-      +'<div class="fb-act"><button class="btn primary" data-act="finish">내 등급 확인하기 →</button></div></div></article>';
+      +'<div class="fb-act"><button class="btn primary" data-act="finish">내 등급 확인하기 →</button></div></div>'
+      +'<p class="keyhint">⌨️ Enter 로 내 등급 확인하기</p></article>';
   }
 
   return '<section class="roundbar">'
       +'<div class="rtag"><span class="badge-r">ROUND 3</span><b>D-10M ~ D-DAY</b></div>'
       +'<span class="pill">'+Object.keys(r3.placed).length+' / 8</span>'
     +'</section>'
+    +'<div class="stagegrid">'
     +'<article class="card mission">'
       +'<p class="ask" style="margin-bottom:8px">실무 카드 8장을 알맞은 <b>시기</b>에 꽂으세요. 카드를 탭 → 시기 버튼 탭!</p>'
       +chooser
       +'<div class="deck" style="margin-top:10px">'+deck+'</div>'
+      +'<p class="keyhint">⌨️ 숫자 1~8 로 카드 선택 → 숫자 1~4 로 시기 선택 · Esc 다시 고르기</p>'
       +toast
     +'</article>'
-    +'<div class="card tint"><p class="ask" style="margin-bottom:6px">🗓️ 시기별 보드</p><div class="zones">'+zoneHTML+'</div></div>';
+    +'<div class="card tint"><p class="ask" style="margin-bottom:6px">🗓️ 시기별 보드</p><div class="zones">'+zoneHTML+'</div></div>'
+    +'</div>';
 }
 
 /* ================= 결과 ================= */
@@ -770,11 +820,13 @@ function submitHTML(){
     opt+='<option value="'+v+'"'+(me.team===v?' selected':'')+'>'+v+'</option>';
   }
   var fb='';
-  if(me.err){ fb='<p class="err">'+esc(me.err)+'</p>'; }
-  if(me.sent){ fb='<div class="toast good"><span class="tl">SUBMITTED</span>제출 완료! 선생님 쪽에 점수가 들어갔어요. 이 화면을 닫아도 돼요.</div>'; }
+  if(me.err){ fb='<p class="err" role="alert">'+esc(me.err)+'</p>'; }
+  if(me.sent){ fb='<div class="toast good" id="submitOk"><span class="tl">SUBMITTED</span>'+(me.dup?'이미 저장된 제출이에요. 같은 결과가 시트에 들어 있어요.':'제출 완료! 선생님 구글 시트에 점수가 기록됐어요. 이 화면을 닫아도 돼요.')+'</div>'; }
   var btn=me.sent
     ? '<button class="btn mint" data-act="sent-again" style="box-shadow:none;border-style:dashed;font-size:12.5px">⟲ 다른 점수로 다시 제출</button>'
-    : '<button class="btn go" data-act="submit">📮 선생님께 점수 제출하기</button>';
+    : (me.sending
+      ? '<button class="btn go" disabled style="opacity:.7">⏳ 시트에 저장하는 중…</button>'
+      : '<button class="btn go" data-act="submit">📮 선생님께 점수 제출하기</button>');
   var pre=FORM_VIEW+'?usp=pp_url'
     +'&entry.'+ENTRY.sid+'='+encodeURIComponent(me.sid||'')
     +'&entry.'+ENTRY.name+'='+encodeURIComponent(me.name||'')
@@ -787,7 +839,7 @@ function submitHTML(){
   return '<section class="card submitcard">'
     +'<span class="ribbon" style="background:var(--indigo);color:#fff">SUBMIT SCORE</span>'
     +'<h3 style="margin-top:8px">📮 선생님께 점수 제출</h3>'
-    +'<p class="quiet" style="margin-top:4px">학번과 이름을 적고 버튼을 누르면 내 점수가 자동으로 제출돼요. 한 번만 제출하면 돼요.</p>'
+    +'<p class="quiet" style="margin-top:4px">학번과 이름을 적고 버튼을 누르면 내 점수가 <b>선생님 구글 시트</b>에 자동으로 기록돼요. 한 번만 제출하면 돼요.</p>'
     +'<div class="fields">'
       +'<label><span>학번</span><input type="text" inputmode="numeric" autocomplete="off" data-me="sid" maxlength="8" value="'+esc(me.sid)+'" placeholder="예: 10101"></label>'
       +'<label><span>이름</span><input type="text" autocomplete="off" data-me="name" maxlength="10" value="'+esc(me.name)+'" placeholder="예: 홍길동"></label>'
@@ -795,7 +847,8 @@ function submitHTML(){
     +'</div>'
     +fb
     +'<div class="actions" style="margin-top:12px">'+btn+'</div>'
-    +'<details class="rules"><summary>제출이 안 될 때</summary><p class="quiet">아래 버튼을 누르면 내 점수가 미리 적힌 폼이 열려요. 맨 아래 <b>제출</b>만 누르면 됩니다.</p><a class="btn sm ghost dlink" href="'+pre+'" target="_blank" rel="noopener">폼으로 직접 제출하기</a></details>'
+    +'<p class="keyhint">⌨️ Enter 로 제출!</p>'
+    +'<details class="rules"><summary>제출이 안 될 때</summary><p class="quiet">잠시 후 다시 눌러도 저장되지 않으면, 아래 버튼으로 비상용 폼을 열어 제출할 수 있어요. 내 점수가 미리 적힌 폼이 열리고 맨 아래 <b>제출</b>만 누르면 됩니다.</p><a class="btn sm ghost dlink" href="'+pre+'" target="_blank" rel="noopener">비상용 폼으로 직접 제출하기</a></details>'
   +'</section>';
 }
 function tipShort(tip){
@@ -804,21 +857,35 @@ function tipShort(tip){
 }
 function submitScore(){
   var sid=(me.sid||'').trim(), nm=(me.name||'').trim();
-  if(!st){ return; }
+  if(!st || me.sending || me.sent){ return; }
   if(!sid){ me.err='학번을 먼저 적어 주세요.'; render(); return; }
   if(!nm){ me.err='이름을 먼저 적어 주세요.'; render(); return; }
   me.err='';
+  if(!me.submissionId){ me.submissionId=makeSubmissionId(); }
   var tip=weakestTip();
-  var pairs=[[ENTRY.sid,sid],[ENTRY.name,nm],[ENTRY.team,me.team],
-    [ENTRY.total,String(st.total)],[ENTRY.r1,String(st.roundScore.r1)],
-    [ENTRY.r2,String(st.roundScore.r2)],[ENTRY.r3,String(st.roundScore.r3)],
-    [ENTRY.tip,tipShort(tip)]];
-  var body=pairs.map(function(p){ return 'entry.'+p[0]+'='+encodeURIComponent(p[1]); }).join('&');
-  me.sent=true;
-  try{
-    fetch(FORM_POST,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body}).catch(function(){});
-  }catch(e){}
-  render();
+  var payload={
+    v:1, submissionId:me.submissionId,
+    sid:sid, name:nm, team:me.team,
+    total:st.total, r1:st.roundScore.r1, r2:st.roundScore.r2, r3:st.roundScore.r3,
+    bestCombo:st.bestCombo, comboBonus:st.comboBonus,
+    weak:tip.label, tip:tipShort(tip),
+    mode:st.mode, page:location.href,
+    submittedAt:new Date().toISOString()
+  };
+  me.sending=true; render();
+  fetch(SHEET_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+    .then(function(r){ return r.text().then(function(t){ var j=null; try{ j=JSON.parse(t); }catch(e){} return {status:r.status, j:j}; }); })
+    .then(function(res){
+      me.sending=false;
+      if(res.status>=200 && res.status<300 && res.j && res.j.ok){ me.sent=true; me.dup=!!res.j.duplicate; me.err=''; }
+      else { me.err='저장에 실패했어요. 잠시 후 다시 눌러 주세요.'+((res.j && res.j.error)?' ('+res.j.error+')':''); }
+      render();
+    })
+    .catch(function(){
+      me.sending=false;
+      me.err='네트워크 오류로 제출하지 못했어요. 잠시 후 다시 눌러 주세요.';
+      render();
+    });
 }
 function resultHTML(){
   var g=gradeOf(st.total);
@@ -846,7 +913,7 @@ function resultHTML(){
   if(lsGet(K_R2)==='1') roundsDone.push('R2');
   if(lsGet(K_R3)==='1') roundsDone.push('R3');
 
-  return '<div class="layout"><div class="stage"><div class="result-wrap">'
+  return '<div class="layout layout-result"><div class="stage"><div class="result-wrap">'
     +'<section class="card scorecard">'
       +'<span class="ribbon">FINAL REPORT</span>'
       +'<p class="lede" style="margin-top:10px;font-weight:800;color:var(--ink2);font-size:12px;letter-spacing:.1em">TOTAL SCORE</p>'
@@ -1079,13 +1146,54 @@ app.addEventListener('click', function(e){
   if(act==='r3cancel'){ st.r3.picked=null; render(); return; }
   if(act==='finish'){ finish(); return; }
   if(act==='submit'){ submitScore(); return; }
-  if(act==='sent-again'){ me.sent=false; me.err=''; render(); return; }
+  if(act==='sent-again'){ me.sent=false; me.dup=false; me.err=''; me.submissionId=makeSubmissionId(); render(); return; }
   if(act==='again'){
     var mode=st.mode, names2=st.teams.map(function(t){return t.name;});
     newGame(mode,names2); render(); return;
   }
   if(act==='home'){
     st=null; prevScreen=''; render(); return;
+  }
+});
+
+/* ================= 키보드 단축키 (PC) ================= */
+document.addEventListener('keydown', function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var t=e.target, tag=(t&&t.tagName)?t.tagName:'';
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
+    if(e.key==='Enter' && t.getAttribute && t.getAttribute('data-me')){
+      e.preventDefault();
+      if(!me.sent && !me.sending){ submitScore(); }
+    }
+    return;
+  }
+  if(e.key==='Enter'||e.key===' '){
+    var ae=document.activeElement;
+    if(ae && ae.tagName==='BUTTON' && ae.getAttribute && ae.getAttribute('data-act') && !ae.disabled) return; /* 네이티브 버튼 클릭에 맡김 */
+  }
+  if(!st || !st.screen) return;
+  var k=e.key, n=0;
+  if(k.length===1 && k>='1' && k<='9') n=Number(k);
+  if(st.screen==='r1'){
+    if(st.r1.picked<0){ if(n>=1 && n<=R1[st.r1.i].opts.length){ e.preventDefault(); r1Pick(n-1); } }
+    else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); r1Next(); }
+  } else if(st.screen==='crisis'){
+    if(st.r2.cpick<0){ if(n>=1 && n<=R2_CRISIS[st.r2.ci].opts.length){ e.preventDefault(); crisisPick(n-1); } }
+    else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); crisisNext(); }
+  } else if(st.screen==='r2'){
+    if(st.r2.phase==='place'){
+      if(n>=1 && n<=st.r2.pool.length){ e.preventDefault(); r2Place(st.r2.pool[n-1]); }
+    } else if(st.r2.phase==='done' && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); st.r2.phase='crisis'; go('crisis'); }
+  } else if(st.screen==='r3'){
+    if(st.r3.done){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); finish(); } }
+    else if(st.r3.picked){
+      if(n>=1 && n<=R3_ZONES.length){ e.preventDefault(); r3Place(R3_ZONES[n-1].id); }
+      else if(e.key==='Escape'){ e.preventDefault(); st.r3.picked=null; render(); }
+    } else {
+      if(n>=1 && n<=st.r3.pool.length){ e.preventDefault(); r3Pick(st.r3.pool[n-1]); }
+    }
+  } else if(st.screen==='result'){
+    if(e.key==='Enter' && !me.sent && !me.sending){ e.preventDefault(); submitScore(); }
   }
 });
 
